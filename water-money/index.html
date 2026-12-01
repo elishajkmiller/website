@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Water money: hitting the state gates</title>
+<style>
+  body { margin: 0; background: #0b1622; color: #e8f1f8; font: 16px/1.4 system-ui, sans-serif; text-align: center; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px 8px 32px; }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  p { margin: 4px 0; color: #a9bdd0; }
+  .pair { display: flex; gap: 8px; margin-top: 12px; }
+  figure { flex: 1; min-width: 0; margin: 0; }
+  figcaption { font-weight: 700; min-height: 2.8em; }
+  canvas { width: 100%; height: auto; background: #101f30; border-radius: 10px; }
+  .total { font-size: clamp(1.2rem, 5vw, 2rem); font-weight: 800; color: #5fe0a0; }
+  button { margin-top: 12px; padding: 10px 28px; font: inherit; font-weight: 700; border: 0; border-radius: 8px; background: #2f8fe0; color: #fff; cursor: pointer; }
+  small { display: block; margin-top: 14px; color: #8298ad; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hitting the state gates</h1>
+  <p>$300,000 billed each month, over 5 years. We get paid either way. Hitting the gate frees one month of it for good.</p>
+  <p id="clock"></p>
+  <div class="pair">
+    <figure>
+      <figcaption>Miss the gate<br>paid 2 months later</figcaption>
+      <canvas id="miss" width="360" height="620" role="img" aria-label="Two months of billing wait behind the state gate. Nothing extra builds up in the reserve."></canvas>
+      <div class="total" id="missTotal"></div>
+      <p>extra in reserve</p>
+    </figure>
+    <figure>
+      <figcaption>Hit the gate<br>paid 1 month later</figcaption>
+      <canvas id="hit" width="360" height="620" role="img" aria-label="One month of billing waits behind the state gate. 300,000 dollars stays in the reserve and earns interest."></canvas>
+      <div class="total" id="hitTotal"></div>
+      <p>extra in reserve</p>
+    </figure>
+  </div>
+  <button id="play">Replay</button>
+  <small>Example only. Assumes $300,000 a month, 4% a year compounded monthly, the extra cash and its interest left in the account, and a 2 month wait today (an estimate).</small>
+</main>
+<script>
+const BATCH = 300000, RATE = 0.04, MONTHS = 60, MONTH_MS = 400;
+// Cash held because every payment arrives one month sooner, plus its interest.
+const extraAt = (month, hits) => hits ? BATCH * Math.pow(1 + RATE / 12, month) : 0;
+console.assert(Math.round(extraAt(60, true)) === 366299 && extraAt(60, false) === 0, 'reserve math');
+
+const dollars = n => '$' + Math.round(n).toLocaleString('en-US');
+const WATER = '#3aa8f0', WALL = '#6d8299';
+
+function draw(id, hits, t) {
+  const c = document.getElementById(id).getContext('2d');
+  const month = Math.min(Math.floor(t), MONTHS);
+  const f = t >= MONTHS ? 0 : t - month;            // progress through this month
+  const open = f > 0.45 && f < 0.85;
+  c.clearRect(0, 0, 360, 620);
+  c.font = 'bold 28px system-ui, sans-serif';
+  c.textAlign = 'center';
+
+  const rect = (x, y, w, h, color) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
+  const text = (s, x, y, color = '#e8f1f8') => { c.fillStyle = color; c.fillText(s, x, y); };
+  const pool = (x, y, w, h) => {                    // water with a moving surface
+    if (h <= 0) return;
+    c.fillStyle = WATER;
+    c.beginPath();
+    c.moveTo(x, y);
+    for (let i = 0; i <= w; i += 8) c.lineTo(x + i, y - h + Math.sin(i / 22 + t * 9) * 3);
+    c.lineTo(x + w, y);
+    c.fill();
+  };
+  const stream = (x, from, to) => {
+    for (let y = from + (t * 160) % 22; y < to; y += 22) {
+      c.fillStyle = WATER;
+      c.beginPath();
+      c.ellipse(x + Math.sin(y / 17) * 3, y, 7, 11, 0, 0, 7);
+      c.fill();
+    }
+  };
+
+  if (f > 0.02 && f < 0.4) stream(180, 72, 190);
+
+  // water waiting on the state, behind the gate
+  const waiting = hits ? 1 : 2;
+  pool(62, 240, 236, waiting * 62 + (f < 0.4 ? f : 0.4) * 30 - (open ? 12 : 0));
+  rect(52, 70, 10, 180, WALL);
+  rect(298, 70, 10, 180, WALL);
+  const gap = open ? 40 : 0;
+  rect(62, 240, 118 - gap, 14, '#f0b429');
+  rect(180 + gap, 240, 118 - gap, 14, '#f0b429');
+  text('waiting on state', 180, 28, '#a9bdd0');
+  text(dollars(waiting * BATCH), 180, 62);
+  text(open ? 'OPEN' : 'GATE', 100, 282, '#f0b429');
+
+  if (open) stream(180, 258, 440);
+
+  // reserve at the bottom; monthly bills drain off the side
+  const extra = extraAt(month, hits);
+  pool(32, 590, 296, extra / 400000 * 190 + (open ? 8 : 0));
+  rect(22, 370, 10, 230, WALL);
+  rect(328, 440, 10, 160, WALL);
+  rect(22, 590, 316, 10, WALL);
+  if (open) stream(344, 430, 560);
+  text('to bills', 306, 360, '#a9bdd0');
+  text('RESERVE', 100, 360);
+  document.getElementById(id + 'Total').textContent = dollars(extra);
+}
+
+let start, frame;
+function show(t) {
+  draw('miss', false, t);
+  draw('hit', true, t);
+  const m = Math.min(Math.floor(t), MONTHS);
+  document.getElementById('clock').textContent =
+    m >= MONTHS ? 'After 5 years' : `Year ${Math.floor(m / 12) + 1}, month ${m % 12 + 1}`;
+}
+function tick(now) {
+  start ??= now;
+  const t = Math.min((now - start) / MONTH_MS, MONTHS);
+  show(t);
+  if (t < MONTHS) frame = requestAnimationFrame(tick);
+}
+function play() {
+  cancelAnimationFrame(frame);
+  start = undefined;
+  frame = requestAnimationFrame(tick);
+}
+document.getElementById('play').onclick = play;
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) show(MONTHS); else play();
+</script>
+</body>
+</html>
