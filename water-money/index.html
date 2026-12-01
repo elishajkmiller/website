@@ -104,6 +104,8 @@ const LATE = [];
 for (let m = 0; m < 120; m++) {
   LATE.push(LATE[m - 1] !== 1 && random() < 0.5 ? 1 : GATE_LATE);
 }
+// Some late sends also find the state gate shut and have to wait there (picture only).
+const HELD = LATE.map(() => random() < 0.5);
 // Interest from how many months sooner each month's money arrives, compounding in the account.
 function interestOver(late) {
   const total = [0];
@@ -145,7 +147,7 @@ const MONTH_STEPS = 72;                              // one month = 1.2 seconds 
 function openings(id, m) {
   if (id === 'hit') return m < MONTHS ? [[m + 0.45, 0.45], [m + 1.1, 0.36]] : null;
   const sends = m < MONTHS ? LATE[m] < 1 : LATE[m - 1] === 1; // the last one still has to go
-  return sends ? [[m + 0.75, 0.46], [m + 1.35, 0.58]] : null;
+  return sends ? [[m + 0.75, 0.46], [m + (HELD[m] ? 1.85 : 1.35), 0.58]] : null;
 }
 const isOpen = (id, gate, time) => [0, 1, 2, 3].some(back => {
   const m = Math.floor(time) - back;
