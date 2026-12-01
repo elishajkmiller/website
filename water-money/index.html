@@ -6,128 +6,219 @@
 <meta name="robots" content="noindex">
 <title>Water money: hitting the state gates</title>
 <style>
-  body { margin: 0; background: #0b1622; color: #e8f1f8; font: 16px/1.4 system-ui, sans-serif; text-align: center; }
-  main { max-width: 760px; margin: 0 auto; padding: 16px 8px 32px; }
+  body { margin: 0; background: #000; color: #fff; font: 16px/1.4 system-ui, sans-serif; text-align: center; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px 8px 40px; }
   h1 { font-size: 1.35rem; margin: 0 0 4px; }
-  p { margin: 4px 0; color: #a9bdd0; }
-  .pair { display: flex; gap: 8px; margin-top: 12px; }
+  h2 { font-size: 1.1rem; margin: 32px 0 8px; }
+  p { margin: 4px 0; color: #bbb; }
+  .pair { display: flex; gap: 6px; margin-top: 10px; }
   figure { flex: 1; min-width: 0; margin: 0; }
-  figcaption { font-weight: 700; min-height: 2.8em; }
-  canvas { width: 100%; height: auto; background: #101f30; border-radius: 10px; }
-  .total { font-size: clamp(1.2rem, 5vw, 2rem); font-weight: 800; color: #5fe0a0; }
-  button { margin-top: 12px; padding: 10px 28px; font: inherit; font-weight: 700; border: 0; border-radius: 8px; background: #2f8fe0; color: #fff; cursor: pointer; }
-  small { display: block; margin-top: 14px; color: #8298ad; }
+  figcaption { font-weight: 700; }
+  canvas { display: block; width: 100%; height: auto; }
+  .total { font-size: clamp(1.3rem, 6vw, 2.2rem); font-weight: 800; }
+  button { margin-top: 12px; padding: 10px 28px; font: inherit; font-weight: 700; background: #000; color: #fff; border: 2px solid #fff; border-radius: 8px; cursor: pointer; }
+  table { margin: 0 auto; border-collapse: collapse; font-size: .9rem; }
+  th, td { padding: 4px 8px; border-bottom: 1px solid #333; text-align: left; }
+  tr.next { outline: 2px solid #3aa8ff; }
+  a { color: #3aa8ff; }
+  small { display: block; margin-top: 14px; color: #999; }
 </style>
 </head>
 <body>
 <main>
   <h1>Hitting the state gates</h1>
-  <p>$300,000 billed each month, over 5 years. We get paid either way. Hitting the gate frees one month of it for good.</p>
+  <p>$300,000 billed each month. Miss a gate and it waits <b id="days"></b> more days, on average.</p>
   <p id="clock"></p>
   <div class="pair">
     <figure>
-      <figcaption>Miss the gate<br>paid 2 months later</figcaption>
-      <canvas id="miss" width="360" height="620" role="img" aria-label="Two months of billing wait behind the state gate. Nothing extra builds up in the reserve."></canvas>
-      <div class="total" id="missTotal"></div>
-      <p>extra in reserve</p>
+      <figcaption>Miss the gate</figcaption>
+      <canvas id="miss" width="360" height="720" role="img" aria-label="Billing falls onto the state gate and stays trapped until the next gate. Nothing extra stays in the reserve."></canvas>
+      <div class="total" id="missTotal">$0</div>
     </figure>
     <figure>
-      <figcaption>Hit the gate<br>paid 1 month later</figcaption>
-      <canvas id="hit" width="360" height="620" role="img" aria-label="One month of billing waits behind the state gate. 300,000 dollars stays in the reserve and earns interest."></canvas>
-      <div class="total" id="hitTotal"></div>
-      <p>extra in reserve</p>
+      <figcaption>Hit the gate</figcaption>
+      <canvas id="hit" width="360" height="720" role="img" aria-label="Billing passes the state gate sooner. The cash freed up stays in the reserve and earns interest."></canvas>
+      <div class="total" id="hitTotal">$0</div>
     </figure>
   </div>
+  <p>extra in reserve compared with missing</p>
+  <p id="summary"></p>
   <button id="play">Replay</button>
-  <small>Example only. Assumes $300,000 a month, 4% a year compounded monthly, the extra cash and its interest left in the account, and a 2 month wait today (an estimate).</small>
+
+  <h2>The real gates, July 2026 to June 2027</h2>
+  <p>Key claims into CIMOR by 5:00 PM on the gate date.</p>
+  <table>
+    <thead><tr><th>Gate (cutoff)</th><th>State pays</th></tr></thead>
+    <tbody id="gates"></tbody>
+  </table>
+  <small>
+    Source: <a href="https://dmh.mo.gov/media/pdf/cimor-billing-schedule-fy-27">Missouri DMH CIMOR Billing Schedule FY 27</a>, claim cutoffs and the "MO HealthNet Provider Payment from DSS" column (confirm with billing that this is the column that applies). Dates can change.
+    The 5 year animation assumes this year's average repeats, $300,000 a month (an estimate), 4% a year compounded monthly (an estimate), and the freed cash left in the account.
+  </small>
 </main>
 <script>
-const BATCH = 300000, RATE = 0.04, MONTHS = 60, MONTH_MS = 400;
-// Cash held because every payment arrives one month sooner, plus its interest.
-const extraAt = (month, hits) => hits ? BATCH * Math.pow(1 + RATE / 12, month) : 0;
-console.assert(Math.round(extraAt(60, true)) === 366299 && extraAt(60, false) === 0, 'reserve math');
+// FY27 claim gates: [cutoff, DSS payment]. SCL-only dates are left out.
+const GATES = [
+  ['2026-07-05','2026-07-24'], ['2026-07-19','2026-08-07'], ['2026-08-02','2026-08-20'], ['2026-08-16','2026-09-04'],
+  ['2026-09-07','2026-09-18'], ['2026-09-20','2026-10-09'], ['2026-10-04','2026-10-23'], ['2026-10-18','2026-11-06'],
+  ['2026-11-01','2026-11-19'], ['2026-11-15','2026-12-04'], ['2026-12-06','2026-12-18'], ['2026-12-20','2027-01-08'],
+  ['2027-01-03','2027-01-22'], ['2027-01-18','2027-02-05'], ['2027-01-31','2027-02-17'], ['2027-02-15','2027-03-05'],
+  ['2027-03-07','2027-03-19'], ['2027-03-21','2027-04-09'], ['2027-04-11','2027-04-23'], ['2027-04-25','2027-05-14'],
+  ['2027-05-09','2027-05-25'], ['2027-05-23','2027-06-11'], ['2027-06-01','2027-06-23'], ['2027-06-13', null]
+];
+const BATCH = 300000, RATE = 0.04, MONTHS = 60;
+// Delay from missing the month's first gate: first gate's pay date to second gate's.
+const delays = [];
+for (let i = 0; i < GATES.length; i += 2)
+  if (GATES[i + 1][1]) delays.push((Date.parse(GATES[i + 1][1]) - Date.parse(GATES[i][1])) / 864e5);
+const DAYS = delays.reduce((a, b) => a + b) / delays.length;
+const FREED = BATCH * 12 / 365 * DAYS;
+const extraAt = month => FREED * Math.pow(1 + RATE / 12, month);
+console.assert(delays.length === 11 && Math.abs(DAYS - 189 / 11) < 1e-9, 'gate delays');
 
 const dollars = n => '$' + Math.round(n).toLocaleString('en-US');
-const WATER = '#3aa8f0', WALL = '#6d8299';
+const $ = id => document.getElementById(id);
+const day = s => new Date(s + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 
-function draw(id, hits, t) {
-  const c = document.getElementById(id).getContext('2d');
-  const month = Math.min(Math.floor(t), MONTHS);
-  const f = t >= MONTHS ? 0 : t - month;            // progress through this month
-  const open = f > 0.45 && f < 0.85;
-  c.clearRect(0, 0, 360, 620);
-  c.font = 'bold 28px system-ui, sans-serif';
-  c.textAlign = 'center';
+$('days').textContent = Math.round(DAYS);
+$('summary').textContent = `Over 5 years: ${dollars(FREED)} of cash freed, plus ${dollars(extraAt(MONTHS) - FREED)} interest.`;
+const today = new Date().toLocaleDateString('sv');
+const next = GATES.find(g => g[0] >= today);
+$('gates').innerHTML = GATES.map(g =>
+  `<tr${g === next ? ' class="next"' : ''}><td>${day(g[0])}${g === next ? ' (next)' : ''}</td><td>${g[1] ? day(g[1]) : 'TBD'}</td></tr>`).join('');
 
-  const rect = (x, y, w, h, color) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
-  const text = (s, x, y, color = '#e8f1f8') => { c.fillStyle = color; c.fillText(s, x, y); };
-  const pool = (x, y, w, h) => {                    // water with a moving surface
-    if (h <= 0) return;
-    c.fillStyle = WATER;
-    c.beginPath();
-    c.moveTo(x, y);
-    for (let i = 0; i <= w; i += 8) c.lineTo(x + i, y - h + Math.sin(i / 22 + t * 9) * 3);
-    c.lineTo(x + w, y);
-    c.fill();
-  };
-  const stream = (x, from, to) => {
-    for (let y = from + (t * 160) % 22; y < to; y += 22) {
-      c.fillStyle = WATER;
-      c.beginPath();
-      c.ellipse(x + Math.sin(y / 17) * 3, y, 7, 11, 0, 0, 7);
-      c.fill();
+// ---- particle water ----
+const R = 4, D = R * 2, PER_DROP = 200, EACH = BATCH / PER_DROP;
+const LEFT = 70, RIGHT = 290, GATE = 390, FLOOR = 700, BUCKET_TOP = 530;
+const MONTH_STEPS = 72;                              // one month = 1.2 seconds at 60 steps/s
+
+function world(id, openAt) {
+  return { id, openAt, ctx: $(id).getContext('2d'), drops: [], drips: [], open: false };
+}
+let worlds, t;
+function reset() {
+  t = 0;
+  // Gate phase within a month; the miss gate opens DAYS later than the hit gate.
+  worlds = [world('miss', 0.5 + DAYS / 30.4), world('hit', 0.5)];
+}
+
+function physics(w) {
+  const p = w.drops;
+  for (let sub = 0; sub < 3; sub++) {
+    for (const a of p) {
+      const vx = Math.max(-2, Math.min(2, (a.x - a.px) * 0.98)), vy = Math.max(-2, Math.min((a.y - a.py) * 0.995, R));
+      a.px = a.x; a.py = a.y;
+      a.x += vx; a.y += vy + 0.09;
     }
-  };
-
-  if (f > 0.02 && f < 0.4) stream(180, 72, 190);
-
-  // water waiting on the state, behind the gate
-  const waiting = hits ? 1 : 2;
-  pool(62, 240, 236, waiting * 62 + (f < 0.4 ? f : 0.4) * 30 - (open ? 12 : 0));
-  rect(52, 70, 10, 180, WALL);
-  rect(298, 70, 10, 180, WALL);
-  const gap = open ? 40 : 0;
-  rect(62, 240, 118 - gap, 14, '#f0b429');
-  rect(180 + gap, 240, 118 - gap, 14, '#f0b429');
-  text('waiting on state', 180, 28, '#a9bdd0');
-  text(dollars(waiting * BATCH), 180, 62);
-  text(open ? 'OPEN' : 'GATE', 100, 282, '#f0b429');
-
-  if (open) stream(180, 258, 440);
-
-  // reserve at the bottom; monthly bills drain off the side
-  const extra = extraAt(month, hits);
-  pool(32, 590, 296, extra / 400000 * 190 + (open ? 8 : 0));
-  rect(22, 370, 10, 230, WALL);
-  rect(328, 440, 10, 160, WALL);
-  rect(22, 590, 316, 10, WALL);
-  if (open) stream(344, 430, 560);
-  text('to bills', 306, 360, '#a9bdd0');
-  text('RESERVE', 100, 360);
-  document.getElementById(id + 'Total').textContent = dollars(extra);
+    const grid = new Map();
+    for (const a of p) {
+      const cx = Math.floor(a.x / D), cy = Math.floor(a.y / D);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++)
+        for (const b of grid.get((cx + i) * 1000 + cy + j) || []) {
+          const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
+          if (d2 >= D * D || d2 === 0) continue;
+          const d = Math.sqrt(d2), push = (D - d) / d * 0.35;
+          a.x -= dx * push; a.y -= dy * push;
+          b.x += dx * push; b.y += dy * push;
+        }
+      const key = cx * 1000 + cy;
+      grid.has(key) ? grid.get(key).push(a) : grid.set(key, [a]);
+    }
+    for (const a of p) {
+      a.x = Math.max(LEFT + R, Math.min(RIGHT - R, a.x));
+      if (!w.open && a.py <= GATE - R + 1 && a.y > GATE - R) a.y = GATE - R;
+      if (a.y > FLOOR - R) { a.y = FLOOR - R; a.px += (a.x - a.px) * 0.1; }
+    }
+  }
 }
 
-let start, frame;
-function show(t) {
-  draw('miss', false, t);
-  draw('hit', true, t);
-  const m = Math.min(Math.floor(t), MONTHS);
-  document.getElementById('clock').textContent =
-    m >= MONTHS ? 'After 5 years' : `Year ${Math.floor(m / 12) + 1}, month ${m % 12 + 1}`;
+function step() {
+  const month = Math.floor(t), f = t - month;
+  for (const w of worlds) {
+    const since = (t - w.openAt) % 1;
+    w.open = t >= w.openAt && t < MONTHS + w.openAt && since < 0.22;
+    if (month < MONTHS && Math.round(f * MONTH_STEPS) < 10)   // rain: 10 steps of 20 drops
+      for (let i = 0; i < PER_DROP / 10; i++) {
+        const x = LEFT + 10 + Math.random() * (RIGHT - LEFT - 20), y = -Math.random() * 40;
+        w.drops.push({ x, y, px: x, py: y - 3 });
+      }
+    physics(w);
+    // The reserve keeps only the extra; the rest drains out to bills.
+    const below = w.drops.filter(a => a.y > BUCKET_TOP);
+    const keep = w.id === 'hit' && t > w.openAt ? Math.round(extraAt(Math.min(month, MONTHS)) / EACH) : 0;
+    const out = below.filter(a => a.y > FLOOR - D * 3).slice(0, Math.min(5, Math.max(0, below.length - keep)));
+    if (out.length) {
+      const gone = new Set(out);
+      w.drops = w.drops.filter(a => !gone.has(a));
+      w.drips.push({ x: 176 + Math.random() * 8, y: FLOOR + 6, v: 1 });
+    }
+    for (const d of w.drips) d.y += d.v += 0.2;
+    w.drips = w.drips.filter(d => d.y < 725);
+    w.opening = Math.max(0, Math.min(1, (w.opening || 0) + (w.open ? 0.25 : -0.25)));
+  }
+  t += 1 / MONTH_STEPS;
 }
+
+function render() {
+  const month = Math.min(Math.floor(t), MONTHS);
+  for (const w of worlds) {
+    const c = w.ctx;
+    c.fillStyle = '#000';
+    c.fillRect(0, 0, 360, 720);
+
+    c.lineCap = 'round';
+    c.strokeStyle = '#3aa8ff';
+    c.lineWidth = D;
+    c.beginPath();                                     // each drop is a short streak along its motion
+    for (const a of [...w.drops, ...w.drips.map(d => ({ x: d.x, y: d.y, px: d.x, py: d.y - d.v / 3 }))]) {
+      c.moveTo(a.x, a.y);
+      c.lineTo(a.x - (a.x - a.px) * 1.5, a.y - (a.y - a.py) * 1.5 + 0.1);
+    }
+    c.stroke();
+
+    c.strokeStyle = '#fff';
+    c.lineWidth = 6;
+    const line = (...pts) => { c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.stroke(); };
+    line(LEFT - 4, 180, LEFT - 4, GATE);               // holding walls
+    line(RIGHT + 4, 180, RIGHT + 4, GATE);
+    const half = (RIGHT - LEFT) / 2 * (1 - w.opening);  // two sliding gate doors
+    line(LEFT - 4, GATE + 3, LEFT + half, GATE + 3);
+    line(RIGHT - half, GATE + 3, RIGHT + 4, GATE + 3);
+    line(LEFT - 4, BUCKET_TOP, LEFT - 4, FLOOR + 3, 168, FLOOR + 3); // bucket with a drain
+    line(192, FLOOR + 3, RIGHT + 4, FLOOR + 3, RIGHT + 4, BUCKET_TOP);
+
+    c.fillStyle = '#fff';
+    c.font = 'bold 28px system-ui, sans-serif';
+    c.textAlign = 'center';
+    c.strokeStyle = '#000';                            // outline keeps labels readable over water
+    c.strokeText(w.open ? 'GATE OPEN' : 'STATE GATE', 180, GATE + 46);
+    c.fillText(w.open ? 'GATE OPEN' : 'STATE GATE', 180, GATE + 46);
+    c.strokeText('RESERVE', 180, BUCKET_TOP - 14);
+    c.fillText('RESERVE', 180, BUCKET_TOP - 14);
+
+    $(w.id + 'Total').textContent = dollars(w.id === 'hit' && t > w.openAt ? extraAt(month) : 0);
+  }
+  $('clock').textContent = t >= MONTHS ? 'After 5 years' : `Year ${Math.floor(month / 12) + 1}, month ${month % 12 + 1}`;
+}
+
+const END = MONTHS + 3;
+let frame, last, owed;
 function tick(now) {
-  start ??= now;
-  const t = Math.min((now - start) / MONTH_MS, MONTHS);
-  show(t);
-  if (t < MONTHS) frame = requestAnimationFrame(tick);
+  owed += Math.min(now - (last ?? now), 100) * 0.06;   // fixed 60 steps/s on any screen
+  last = now;
+  for (; owed >= 1 && t < END; owed--) step();
+  render();
+  if (t < END) frame = requestAnimationFrame(tick);
 }
 function play() {
   cancelAnimationFrame(frame);
-  start = undefined;
+  reset();
+  last = undefined;
+  owed = 0;
   frame = requestAnimationFrame(tick);
 }
-document.getElementById('play').onclick = play;
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) show(MONTHS); else play();
+$('play').onclick = play;
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) { reset(); while (t < END) step(); render(); } else play();
 </script>
 </body>
 </html>
