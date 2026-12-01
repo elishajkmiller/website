@@ -11,10 +11,10 @@
   h1 { font-size: 1.35rem; margin: 0 0 4px; }
   h2 { font-size: 1.1rem; margin: 32px 0 8px; }
   p { margin: 4px 0; color: #bbb; }
-  .pair { display: flex; gap: 6px; margin-top: 10px; }
-  figure { flex: 1; min-width: 0; margin: 0; }
+  .pair { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+  figure { flex: 1; min-width: 0; max-width: 380px; margin: 0; }
   figcaption { font-weight: 700; }
-  canvas { display: block; width: 100%; height: auto; }
+  canvas { display: block; width: 100%; height: auto; max-height: 65vh; object-fit: contain; }
   .total { font-size: clamp(1.3rem, 6vw, 2.2rem); font-weight: 800; color: #bff0ff; }
   .bal { font-size: .9rem; }
   button, select { padding: 8px 14px; font: inherit; font-weight: 700; background: #000; color: #fff; border: 2px solid #fff; border-radius: 8px; cursor: pointer; }
@@ -38,6 +38,18 @@
       <option value="12">1 year</option>
       <option value="60" selected>5 years</option>
       <option value="120">10 years</option>
+    </select>
+    <select id="speed" aria-label="Animation speed">
+      <option value="0.25">0.25&times; speed</option>
+      <option value="0.5">0.5&times; speed</option>
+      <option value="1" selected>1&times; speed</option>
+      <option value="2">2&times; speed</option>
+      <option value="4">4&times; speed</option>
+    </select>
+    <select id="view" aria-label="Which animation to show">
+      <option value="both">Both</option>
+      <option value="miss">Miss only</option>
+      <option value="hit">Hit only</option>
     </select>
   </div>
   <p id="clock"></p>
@@ -292,7 +304,7 @@ function render() {
 const end = () => MONTHS + 3;                        // a little extra so the last batch lands
 let playing = false, frame, last, owed = 0, wanted = null;
 function tick(now) {
-  owed += Math.min(now - (last ?? now), 100) * 0.06;   // fixed 60 steps/s on any screen
+  owed += Math.min(now - (last ?? now), 100) * 0.06 * (Number($('speed').value) || 1); // 60 steps/s at 1x on any screen
   last = now;
   for (; owed >= 1 && t < end(); owed--) step();
   render();
@@ -329,6 +341,10 @@ $('scrub').oninput = () => {
     setPlaying(false);
   });
   wanted = Number($('scrub').value);
+};
+$('view').onchange = () => {
+  for (const id of ['miss', 'hit'])
+    $(id).parentElement.hidden = ![id, 'both'].includes($('view').value);
 };
 $('years').onchange = () => { setYears(); restart(); };
 setYears();
