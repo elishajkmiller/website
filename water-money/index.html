@@ -301,7 +301,7 @@ function render() {
     c.font = 'bold 28px system-ui, sans-serif';
     c.textAlign = 'center';
     c.strokeStyle = '#000';                            // outline keeps labels readable over water
-    [['WAITING ON CSS', 'INTO CIMOR', 130, 305], ['WAITING ON STATE', 'STATE PAYS', 208, 520]].forEach(([shut, opened, x, y], i) => {
+    [['CSS GATE', 'OPEN', 130, 305], ['STATE GATE', 'OPEN', 208, 520]].forEach(([shut, opened, x, y], i) => {
       const label = w.open[i] ? opened : shut;
       c.strokeText(label, x, y);
       c.fillText(label, x, y);
