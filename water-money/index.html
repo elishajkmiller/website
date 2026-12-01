@@ -15,7 +15,8 @@
   figure { flex: 1; min-width: 0; margin: 0; }
   figcaption { font-weight: 700; }
   canvas { display: block; width: 100%; height: auto; }
-  .total { font-size: clamp(1.3rem, 6vw, 2.2rem); font-weight: 800; }
+  .total { font-size: clamp(1.3rem, 6vw, 2.2rem); font-weight: 800; color: #bff0ff; }
+  .bal { font-size: .9rem; }
   button { margin-top: 12px; padding: 10px 28px; font: inherit; font-weight: 700; background: #000; color: #fff; border: 2px solid #fff; border-radius: 8px; cursor: pointer; }
   table { margin: 0 auto; border-collapse: collapse; font-size: .9rem; }
   th, td { padding: 4px 8px; border-bottom: 1px solid #333; text-align: left; }
@@ -27,21 +28,23 @@
 <body>
 <main>
   <h1>Hitting the state gates</h1>
-  <p>$300,000 billed each month. Miss a gate and it waits <b id="days"></b> more days, on average.</p>
+  <p>The sooner the money is in our bank, the more interest it earns. Miss a gate and $300,000 waits <b id="days"></b> more days, on average.</p>
   <p id="clock"></p>
   <div class="pair">
     <figure>
       <figcaption>Miss the gate</figcaption>
-      <canvas id="miss" width="360" height="720" role="img" aria-label="Billing falls onto the state gate and stays trapped until the next gate. Nothing extra stays in the reserve."></canvas>
-      <div class="total" id="missTotal">$0</div>
+      <canvas id="miss" width="360" height="720" role="img" aria-label="Billing falls onto the state gate and stays trapped until the next gate. No extra interest builds up in the bank account."></canvas>
+      <div class="total" id="missTotal">+$0</div>
+      <p class="bal" id="missBal"></p>
     </figure>
     <figure>
       <figcaption>Hit the gate</figcaption>
-      <canvas id="hit" width="360" height="720" role="img" aria-label="Billing passes the state gate sooner. The cash freed up stays in the reserve and earns interest."></canvas>
-      <div class="total" id="hitTotal">$0</div>
+      <canvas id="hit" width="360" height="720" role="img" aria-label="Billing passes the state gate sooner. The money sits in the bank account longer, and interest piles up there."></canvas>
+      <div class="total" id="hitTotal">+$0</div>
+      <p class="bal" id="hitBal"></p>
     </figure>
   </div>
-  <p>extra in reserve compared with missing</p>
+  <p>extra interest in our 4% account, compared with missing<br>blue drop = $1,500 &middot; <span style="color:#bff0ff">bright drop = $250 of interest</span></p>
   <p id="summary"></p>
   <button id="play">Replay</button>
 
@@ -81,19 +84,19 @@ const $ = id => document.getElementById(id);
 const day = s => new Date(s + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 
 $('days').textContent = Math.round(DAYS);
-$('summary').textContent = `Over 5 years: ${dollars(FREED)} of cash freed, plus ${dollars(extraAt(MONTHS) - FREED)} interest.`;
+$('summary').textContent = `Same billing either way. Getting it sooner keeps about ${dollars(FREED)} more in the bank, which earns ${dollars(extraAt(MONTHS) - FREED)} over 5 years.`;
 const today = new Date().toLocaleDateString('sv');
 const next = GATES.find(g => g[0] >= today);
 $('gates').innerHTML = GATES.map(g =>
   `<tr${g === next ? ' class="next"' : ''}><td>${day(g[0])}${g === next ? ' (next)' : ''}</td><td>${g[1] ? day(g[1]) : 'TBD'}</td></tr>`).join('');
 
 // ---- particle water ----
-const R = 4, D = R * 2, PER_DROP = 200, EACH = BATCH / PER_DROP;
+const R = 4, D = R * 2, PER_DROP = 200, EACH = BATCH / PER_DROP, INTEREST_DROP = 250;
 const LEFT = 70, RIGHT = 290, GATE = 390, FLOOR = 700, BUCKET_TOP = 530;
 const MONTH_STEPS = 72;                              // one month = 1.2 seconds at 60 steps/s
 
 function world(id, openAt) {
-  return { id, openAt, ctx: $(id).getContext('2d'), drops: [], drips: [], open: false };
+  return { id, openAt, ctx: $(id).getContext('2d'), drops: [], drips: [], open: false, month: 0, earned: 0, pop: null };
 }
 let worlds, t;
 function reset() {
@@ -143,10 +146,22 @@ function step() {
         w.drops.push({ x, y, px: x, py: y - 3 });
       }
     physics(w);
-    // The reserve keeps only the extra; the rest drains out to bills.
-    const below = w.drops.filter(a => a.y > BUCKET_TOP);
-    const keep = w.id === 'hit' && t > w.openAt ? Math.round(extraAt(Math.min(month, MONTHS)) / EACH) : 0;
-    const out = below.filter(a => a.y > FLOOR - D * 3).slice(0, Math.min(5, Math.max(0, below.length - keep)));
+    // Interest: only the account that has the money sooner earns extra.
+    const m = Math.min(month, MONTHS), paid = w.id === 'hit' && t > w.openAt;
+    if (paid && m > w.month) {
+      w.pop = { text: '+' + dollars(extraAt(m) - extraAt(w.month)) + ' interest', age: 0 };
+      w.month = m;
+    }
+    if (paid && w.earned < Math.floor((extraAt(m) - FREED) / INTEREST_DROP)) {
+      const x = LEFT + R + Math.random() * (RIGHT - LEFT - D), y = BUCKET_TOP + 20;
+      w.drops.push({ x, y, px: x, py: y + 1.5, interest: true });
+      w.earned++;
+    }
+    if (w.pop) w.pop.age++;
+    // The account keeps only the extra; the rest drains out to bills. Interest never drains.
+    const below = w.drops.filter(a => a.y > BUCKET_TOP && !a.interest);
+    const keep = paid ? Math.round(FREED / EACH) : 0;
+    const out = below.filter(a => a.y > FLOOR - 80).sort((a, b) => b.y - a.y).slice(0, Math.min(5, Math.max(0, below.length - keep)));
     if (out.length) {
       const gone = new Set(out);
       w.drops = w.drops.filter(a => !gone.has(a));
@@ -175,6 +190,11 @@ function render() {
       c.lineTo(a.x - (a.x - a.px) * 1.5, a.y - (a.y - a.py) * 1.5 + 0.1);
     }
     c.stroke();
+    c.fillStyle = '#bff0ff';                           // interest drops glow
+    c.shadowColor = '#bff0ff';
+    c.shadowBlur = 8;
+    for (const a of w.drops) if (a.interest) { c.beginPath(); c.arc(a.x, a.y, R, 0, 7); c.fill(); }
+    c.shadowBlur = 0;
 
     c.strokeStyle = '#fff';
     c.lineWidth = 6;
@@ -193,10 +213,18 @@ function render() {
     c.strokeStyle = '#000';                            // outline keeps labels readable over water
     c.strokeText(w.open ? 'GATE OPEN' : 'STATE GATE', 180, GATE + 46);
     c.fillText(w.open ? 'GATE OPEN' : 'STATE GATE', 180, GATE + 46);
-    c.strokeText('RESERVE', 180, BUCKET_TOP - 14);
-    c.fillText('RESERVE', 180, BUCKET_TOP - 14);
+    c.strokeText('OUR BANK · 4%', 180, BUCKET_TOP - 14);
+    c.fillText('OUR BANK · 4%', 180, BUCKET_TOP - 14);
+    if (w.pop && w.pop.age < 60 && t < MONTHS + 1) {
+      const y = BUCKET_TOP + 70 - w.pop.age;
+      c.fillStyle = '#bff0ff';
+      c.strokeText(w.pop.text, 180, y);
+      c.fillText(w.pop.text, 180, y);
+    }
 
-    $(w.id + 'Total').textContent = dollars(w.id === 'hit' && t > w.openAt ? extraAt(month) : 0);
+    const extra = w.id === 'hit' && t > w.openAt ? extraAt(month) : 0;
+    $(w.id + 'Total').textContent = '+' + dollars(extra && extra - FREED);
+    $(w.id + 'Bal').textContent = `${dollars(extra)} extra in the account`;
   }
   $('clock').textContent = t >= MONTHS ? 'After 5 years' : `Year ${Math.floor(month / 12) + 1}, month ${month % 12 + 1}`;
 }
