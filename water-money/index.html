@@ -17,7 +17,9 @@
   canvas { display: block; width: 100%; height: auto; }
   .total { font-size: clamp(1.3rem, 6vw, 2.2rem); font-weight: 800; color: #bff0ff; }
   .bal { font-size: .9rem; }
-  button { margin-top: 12px; padding: 10px 28px; font: inherit; font-weight: 700; background: #000; color: #fff; border: 2px solid #fff; border-radius: 8px; cursor: pointer; }
+  button, select { padding: 8px 14px; font: inherit; font-weight: 700; background: #000; color: #fff; border: 2px solid #fff; border-radius: 8px; cursor: pointer; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+  #scrub { flex: 1 1 100%; accent-color: #3aa8ff; }
   table { margin: 0 auto; border-collapse: collapse; font-size: .9rem; }
   th, td { padding: 4px 8px; border-bottom: 1px solid #333; text-align: left; }
   tr.next { outline: 2px solid #3aa8ff; }
@@ -29,24 +31,32 @@
 <main>
   <h1>Hitting the state gates</h1>
   <p>The sooner the money is in our bank, the more interest it earns. Miss a gate and $300,000 waits <b id="days"></b> more days, on average.</p>
+  <div class="controls">
+    <input id="scrub" type="range" min="0" step="0.05" value="0" aria-label="Timeline">
+    <button id="play">Pause</button>
+    <select id="years" aria-label="How many years">
+      <option value="12">1 year</option>
+      <option value="60" selected>5 years</option>
+      <option value="120">10 years</option>
+    </select>
+  </div>
   <p id="clock"></p>
   <div class="pair">
     <figure>
       <figcaption>Miss the gate</figcaption>
-      <canvas id="miss" width="360" height="720" role="img" aria-label="Billing falls onto the state gate and stays trapped until the next gate. No extra interest builds up in the bank account."></canvas>
+      <canvas id="miss" width="360" height="740" role="img" aria-label="Billing slides down a slope and waits at the CSS gate, then drops to a second slope, misses the state gate and waits for the next one. No extra interest builds up in the bank account."></canvas>
       <div class="total" id="missTotal">+$0</div>
       <p class="bal" id="missBal"></p>
     </figure>
     <figure>
       <figcaption>Hit the gate</figcaption>
-      <canvas id="hit" width="360" height="720" role="img" aria-label="Billing passes the state gate sooner. The money sits in the bank account longer, and interest piles up there."></canvas>
+      <canvas id="hit" width="360" height="740" role="img" aria-label="Billing slides down a slope, passes the CSS gate in time, drops to a second slope and passes the state gate sooner. The money sits in the bank account longer, and interest piles up there."></canvas>
       <div class="total" id="hitTotal">+$0</div>
       <p class="bal" id="hitBal"></p>
     </figure>
   </div>
   <p>extra interest in our 4% account, compared with missing<br>blue drop = $1,500 &middot; <span style="color:#bff0ff">bright drop = $250 of interest</span></p>
   <p id="summary"></p>
-  <button id="play">Replay</button>
 
   <h2>The real gates, July 2026 to June 2027</h2>
   <p>Key claims into CIMOR by 5:00 PM on the gate date.</p>
@@ -56,7 +66,7 @@
   </table>
   <small>
     Source: <a href="https://dmh.mo.gov/media/pdf/cimor-billing-schedule-fy-27">Missouri DMH CIMOR Billing Schedule FY 27</a>, claim cutoffs and the "MO HealthNet Provider Payment from DSS" column (confirm with billing that this is the column that applies). Dates can change.
-    The 5 year animation assumes this year's average repeats, $300,000 a month (an estimate), 4% a year compounded monthly (an estimate), and the freed cash left in the account.
+    The CSS gate opens when billing is put into CIMOR. How long it waits there is only illustrated; the numbers come from the missed state gate. The animation assumes this year's average repeats, $300,000 a month (an estimate), 4% a year compounded monthly (an estimate), and the freed cash left in the account.
   </small>
 </main>
 <script>
@@ -69,7 +79,8 @@ const GATES = [
   ['2027-03-07','2027-03-19'], ['2027-03-21','2027-04-09'], ['2027-04-11','2027-04-23'], ['2027-04-25','2027-05-14'],
   ['2027-05-09','2027-05-25'], ['2027-05-23','2027-06-11'], ['2027-06-01','2027-06-23'], ['2027-06-13', null]
 ];
-const BATCH = 300000, RATE = 0.04, MONTHS = 60;
+const BATCH = 300000, RATE = 0.04;
+let MONTHS = 60;
 // Delay from missing the month's first gate: first gate's pay date to second gate's.
 const delays = [];
 for (let i = 0; i < GATES.length; i += 2)
@@ -84,7 +95,6 @@ const $ = id => document.getElementById(id);
 const day = s => new Date(s + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 
 $('days').textContent = Math.round(DAYS);
-$('summary').textContent = `Same billing either way. Getting it sooner keeps about ${dollars(FREED)} more in the bank, which earns ${dollars(extraAt(MONTHS) - FREED)} over 5 years.`;
 const today = new Date().toLocaleDateString('sv');
 const next = GATES.find(g => g[0] >= today);
 $('gates').innerHTML = GATES.map(g =>
@@ -92,26 +102,73 @@ $('gates').innerHTML = GATES.map(g =>
 
 // ---- particle water ----
 const R = 4, D = R * 2, PER_DROP = 200, EACH = BATCH / PER_DROP, INTEREST_DROP = 250;
-const LEFT = 70, RIGHT = 290, GATE = 390, FLOOR = 700, BUCKET_TOP = 530;
-const MONTH_STEPS = 72;                              // one month = 1.2 seconds at 60 steps/s
-
-function world(id, openAt) {
-  return { id, openAt, ctx: $(id).getContext('2d'), drops: [], drips: [], open: false, month: 0, earned: 0, pop: null };
+const LEFT = 6, RIGHT = 354, FLOOR = 725, BUCKET_TOP = 555;
+// Two slopes, "\\" then "/", each ending in an upright "|" gate: [CSS, state].
+const RAMPS = [
+  { x0: 6, y0: 168, x1: 305, y1: 285, gate: 305, dir: 1 },
+  { x0: 50, y0: 490, x1: 354, y1: 372, gate: 50, dir: -1 },
+];
+for (const r of RAMPS) {
+  r.slope = (r.y1 - r.y0) / (r.x1 - r.x0);
+  r.len = Math.hypot(1, r.slope);
+  r.y = x => r.y0 + (x - r.x0) * r.slope;
 }
-let worlds, t;
-function reset() {
-  t = 0;
-  // Gate phase within a month; the miss gate opens DAYS later than the hit gate.
-  worlds = [world('miss', 0.5 + DAYS / 30.4), world('hit', 0.5)];
+const OPEN_FOR = { miss: [0.34, 0.36], hit: [0.45, 0.36] }; // share of a month each gate stays open
+const MONTH_STEPS = 72;                              // one month = 1.2 seconds at 60 steps/s
+// When each gate first opens, in months: [CSS, state]. Missing means CSS enters it late, it
+// reaches the state after that cutoff, and the state gate opens DAYS later than for the hit.
+const OPENS = { miss: [0.8, 1.1 + DAYS / 30.4], hit: [0.45, 1.1] };
+
+// Keep a drop on top of the slopes and behind any closed gate.
+function collide(a, open) {
+  RAMPS.forEach((r, i) => {
+    if (a.x >= r.x0 && a.x <= r.x1) {
+      const above = (r.y(a.x) - a.y) / r.len;
+      if (open[i] && above >= 0 && above < 90) a.x += r.dir * 0.3; // an open gate flushes its slope
+      if (above < R && (r.y(a.px) - a.py) / r.len >= 0) {
+        const push = R - above;                      // along the normal, so water slides downhill
+        a.x += push * r.slope / r.len;
+        a.y -= push / r.len;
+      }
+    }
+    const foot = r.y(r.gate);
+    if (!open[i] && a.y > foot - 130 && a.y < foot &&
+        (r.gate - a.px) * r.dir >= R - 1 && (r.gate - a.x) * r.dir < R) a.x = r.gate - r.dir * R;
+  });
+}
+
+function world(id) {
+  return { id, ctx: $(id).getContext('2d'), drops: [], drips: [], open: [false, false], opening: [0, 0], month: 0, earned: 0, pop: null };
+}
+let worlds, steps = 0, t = 0;
+const paidAt = (w, time) => w.id === 'hit' && time > OPENS.hit[1] + 0.4;
+
+// Rebuild the scene at any moment: fill the bank as it stood, then replay the last three months.
+function seek(target) {
+  const from = Math.max(0, Math.floor(Math.min(target, MONTHS)) - 3);
+  steps = from * MONTH_STEPS;
+  t = from;
+  worlds = [world('miss'), world('hit')];
+  for (const w of worlds) {
+    if (!paidAt(w, from)) continue;
+    w.month = from;
+    w.earned = Math.floor((extraAt(from) - FREED) / INTEREST_DROP);
+    const cols = Math.floor((RIGHT - LEFT) / D), total = w.earned + Math.round(FREED / EACH);
+    for (let i = 0; i < total; i++) {
+      const x = LEFT + R + (i % cols) * D, y = FLOOR - R - Math.floor(i / cols) * D;
+      w.drops.push({ x, y, px: x, py: y, interest: i < w.earned });
+    }
+  }
+  while (steps < Math.round(target * MONTH_STEPS)) step();
 }
 
 function physics(w) {
   const p = w.drops;
   for (let sub = 0; sub < 3; sub++) {
     for (const a of p) {
-      const vx = Math.max(-2, Math.min(2, (a.x - a.px) * 0.98)), vy = Math.max(-2, Math.min((a.y - a.py) * 0.995, R));
+      const vx = Math.max(-3, Math.min(3, (a.x - a.px) * 0.985)), vy = Math.max(-2, Math.min((a.y - a.py) * 0.995, R));
       a.px = a.x; a.py = a.y;
-      a.x += vx; a.y += vy + 0.09;
+      a.x += vx; a.y += vy + 0.14;
     }
     const grid = new Map();
     for (const a of p) {
@@ -129,7 +186,7 @@ function physics(w) {
     }
     for (const a of p) {
       a.x = Math.max(LEFT + R, Math.min(RIGHT - R, a.x));
-      if (!w.open && a.py <= GATE - R + 1 && a.y > GATE - R) a.y = GATE - R;
+      collide(a, w.open);
       if (a.y > FLOOR - R) { a.y = FLOOR - R; a.px += (a.x - a.px) * 0.1; }
     }
   }
@@ -138,16 +195,15 @@ function physics(w) {
 function step() {
   const month = Math.floor(t), f = t - month;
   for (const w of worlds) {
-    const since = (t - w.openAt) % 1;
-    w.open = t >= w.openAt && t < MONTHS + w.openAt && since < 0.22;
+    w.open = OPENS[w.id].map((at, i) => t >= at && t < MONTHS + at && (t - at) % 1 < OPEN_FOR[w.id][i]);
     if (month < MONTHS && Math.round(f * MONTH_STEPS) < 10)   // rain: 10 steps of 20 drops
       for (let i = 0; i < PER_DROP / 10; i++) {
-        const x = LEFT + 10 + Math.random() * (RIGHT - LEFT - 20), y = -Math.random() * 40;
-        w.drops.push({ x, y, px: x, py: y - 3 });
+        const x = 20 + Math.random() * 190, y = -Math.random() * 40;       // rain onto the top slope
+        w.drops.push({ x, y, px: x, py: y - 4 });
       }
     physics(w);
     // Interest: only the account that has the money sooner earns extra.
-    const m = Math.min(month, MONTHS), paid = w.id === 'hit' && t > w.openAt;
+    const m = Math.min(month, MONTHS), paid = paidAt(w, t);
     if (paid && m > w.month) {
       w.pop = { text: '+' + dollars(extraAt(m) - extraAt(w.month)) + ' interest', age: 0 };
       w.month = m;
@@ -159,7 +215,7 @@ function step() {
     }
     if (w.pop) w.pop.age++;
     // The account keeps only the extra; the rest drains out to bills. Interest never drains.
-    const below = w.drops.filter(a => a.y > BUCKET_TOP && !a.interest);
+    const below = w.drops.filter(a => a.y > BUCKET_TOP - 35 && !a.interest);
     const keep = paid ? Math.round(FREED / EACH) : 0;
     const out = below.filter(a => a.y > FLOOR - 80).sort((a, b) => b.y - a.y).slice(0, Math.min(5, Math.max(0, below.length - keep)));
     if (out.length) {
@@ -168,10 +224,10 @@ function step() {
       w.drips.push({ x: 176 + Math.random() * 8, y: FLOOR + 6, v: 1 });
     }
     for (const d of w.drips) d.y += d.v += 0.2;
-    w.drips = w.drips.filter(d => d.y < 725);
-    w.opening = Math.max(0, Math.min(1, (w.opening || 0) + (w.open ? 0.25 : -0.25)));
+    w.drips = w.drips.filter(d => d.y < 745);
+    w.opening = w.opening.map((o, i) => Math.max(0, Math.min(1, o + (w.open[i] ? 0.25 : -0.25))));
   }
-  t += 1 / MONTH_STEPS;
+  t = ++steps / MONTH_STEPS;
 }
 
 function render() {
@@ -179,7 +235,7 @@ function render() {
   for (const w of worlds) {
     const c = w.ctx;
     c.fillStyle = '#000';
-    c.fillRect(0, 0, 360, 720);
+    c.fillRect(0, 0, 360, 740);
 
     c.lineCap = 'round';
     c.strokeStyle = '#3aa8ff';
@@ -199,54 +255,84 @@ function render() {
     c.strokeStyle = '#fff';
     c.lineWidth = 6;
     const line = (...pts) => { c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.stroke(); };
-    line(LEFT - 4, 180, LEFT - 4, GATE);               // holding walls
-    line(RIGHT + 4, 180, RIGHT + 4, GATE);
-    const half = (RIGHT - LEFT) / 2 * (1 - w.opening);  // two sliding gate doors
-    line(LEFT - 4, GATE + 3, LEFT + half, GATE + 3);
-    line(RIGHT - half, GATE + 3, RIGHT + 4, GATE + 3);
-    line(LEFT - 4, BUCKET_TOP, LEFT - 4, FLOOR + 3, 168, FLOOR + 3); // bucket with a drain
-    line(192, FLOOR + 3, RIGHT + 4, FLOOR + 3, RIGHT + 4, BUCKET_TOP);
+    RAMPS.forEach((r, i) => {
+      const foot = r.y(r.gate);
+      line(r.x0, r.y0 + 3, r.x1, r.y1 + 3);
+      line(r.gate, foot - 115, r.gate, foot - 105 * w.opening[i]); // retracts upward to open
+    });
+    line(LEFT - 3, BUCKET_TOP, LEFT - 3, FLOOR + 3, 168, FLOOR + 3);     // our account, with a drain
+    line(192, FLOOR + 3, RIGHT + 3, FLOOR + 3, RIGHT + 3, BUCKET_TOP);
 
     c.fillStyle = '#fff';
     c.font = 'bold 28px system-ui, sans-serif';
     c.textAlign = 'center';
     c.strokeStyle = '#000';                            // outline keeps labels readable over water
-    c.strokeText(w.open ? 'GATE OPEN' : 'STATE GATE', 180, GATE + 46);
-    c.fillText(w.open ? 'GATE OPEN' : 'STATE GATE', 180, GATE + 46);
-    c.strokeText('OUR BANK · 4%', 180, BUCKET_TOP - 14);
-    c.fillText('OUR BANK · 4%', 180, BUCKET_TOP - 14);
+    [['WAITING ON CSS', 'INTO CIMOR', 130, 305], ['WAITING ON STATE', 'STATE PAYS', 208, 520]].forEach(([shut, opened, x, y], i) => {
+      const label = w.open[i] ? opened : shut;
+      c.strokeText(label, x, y);
+      c.fillText(label, x, y);
+    });
+    c.strokeText('OUR BANK · 4%', 180, BUCKET_TOP + 6);
+    c.fillText('OUR BANK · 4%', 180, BUCKET_TOP + 6);
     if (w.pop && w.pop.age < 60 && t < MONTHS + 1) {
-      const y = BUCKET_TOP + 70 - w.pop.age;
+      const y = BUCKET_TOP + 90 - w.pop.age / 2;
       c.fillStyle = '#bff0ff';
       c.strokeText(w.pop.text, 180, y);
       c.fillText(w.pop.text, 180, y);
     }
 
-    const extra = w.id === 'hit' && t > w.openAt ? extraAt(month) : 0;
+    const extra = paidAt(w, t) ? extraAt(month) : 0;
     $(w.id + 'Total').textContent = '+' + dollars(extra && extra - FREED);
     $(w.id + 'Bal').textContent = `${dollars(extra)} extra in the account`;
   }
-  $('clock').textContent = t >= MONTHS ? 'After 5 years' : `Year ${Math.floor(month / 12) + 1}, month ${month % 12 + 1}`;
+  $('scrub').value = t;
+  $('clock').textContent = t >= MONTHS ? `After ${MONTHS / 12} year${MONTHS > 12 ? 's' : ''}` : `Year ${Math.floor(month / 12) + 1}, month ${month % 12 + 1}`;
 }
 
-const END = MONTHS + 3;
-let frame, last, owed;
+const end = () => MONTHS + 3;                        // a little extra so the last batch lands
+let playing = false, frame, last, owed = 0, wanted = null;
 function tick(now) {
   owed += Math.min(now - (last ?? now), 100) * 0.06;   // fixed 60 steps/s on any screen
   last = now;
-  for (; owed >= 1 && t < END; owed--) step();
+  for (; owed >= 1 && t < end(); owed--) step();
   render();
-  if (t < END) frame = requestAnimationFrame(tick);
+  if (t < end()) frame = requestAnimationFrame(tick); else setPlaying(false);
 }
-function play() {
+function setPlaying(on) {
+  playing = on;
   cancelAnimationFrame(frame);
-  reset();
+  $('play').textContent = on ? 'Pause' : t >= end() ? 'Replay' : 'Play';
+  if (!on) return;
   last = undefined;
   owed = 0;
   frame = requestAnimationFrame(tick);
 }
-$('play').onclick = play;
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) { reset(); while (t < END) step(); render(); } else play();
+function setYears() {
+  MONTHS = Number($('years').value);
+  $('scrub').max = end();
+  const years = `${MONTHS / 12} year${MONTHS > 12 ? 's' : ''}`;
+  $('summary').textContent = `Same billing either way. Getting it sooner keeps about ${dollars(FREED)} more in the bank, which earns ${dollars(extraAt(MONTHS) - FREED)} over ${years}.`;
+}
+function restart() {
+  setPlaying(false);
+  seek(0);
+  render();
+  setPlaying(true);
+}
+$('play').onclick = () => !playing && t >= end() ? restart() : setPlaying(!playing);
+$('scrub').oninput = () => {
+  setPlaying(false);
+  if (wanted === null) requestAnimationFrame(() => { // at most one rebuild per frame
+    seek(wanted);
+    wanted = null;
+    render();
+    setPlaying(false);
+  });
+  wanted = Number($('scrub').value);
+};
+$('years').onchange = () => { setYears(); restart(); };
+setYears();
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) { seek(end()); render(); setPlaying(false); } else restart();
 </script>
 </body>
 </html>
