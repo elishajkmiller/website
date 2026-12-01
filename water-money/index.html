@@ -53,7 +53,7 @@
   <div class="pair">
     <figure>
       <figcaption>Miss the gate</figcaption>
-      <canvas id="miss" width="360" height="740" role="img" aria-label="Billing goes in at random times: on time, one gate late or a month late. Late money piles up behind the gates. No extra interest builds up in the bank account."></canvas>
+      <canvas id="miss" width="360" height="740" role="img" aria-label="Billing never goes in on time: it is one gate late or a month late. Late money piles up behind the gates. No extra interest builds up in the bank account."></canvas>
       <div class="total" id="missTotal">+$0</div>
       <p class="bal" id="missBal"></p>
     </figure>
@@ -75,7 +75,7 @@
   </table>
   <small>
     Source: <a href="https://dmh.mo.gov/media/pdf/cimor-billing-schedule-fy-27">Missouri DMH CIMOR Billing Schedule FY 27</a>, claim cutoffs and the "MO HealthNet Provider Payment from DSS" column (confirm with billing that this is the column that applies). Dates can change.
-    The CSS gate opens when billing is put into CIMOR. How long it waits there is only illustrated; the numbers come from the missed state gate. The late months are made up at random (the same run every time): 30% on time, 35% one gate late, 35% a month late and sent along with the next month's. Real submit dates would give real figures. Interest counts only the time money arrives sooner than if every month went in a month late; it is not our total bank interest. It also assumes this year's average gate gap repeats, $300,000 a month (an estimate), 4% a year compounded monthly (an estimate), and the interest left in the account.
+    The CSS gate opens when billing is put into CIMOR. How long it waits there is only illustrated; the numbers come from the missed state gate. The late months are made up at random (the same run every time): never on time, either one gate late or a month late and sent along with the next month's. The picture's timing is approximate; the dollars use 17 days or one month. Real submit dates would give real figures. Interest counts only the time money arrives sooner than if every month went in a month late; it is not our total bank interest. It also assumes this year's average gate gap repeats, $300,000 a month (an estimate), 4% a year compounded monthly (an estimate), and the interest left in the account.
   </small>
 </main>
 <script>
@@ -95,15 +95,14 @@ const delays = [];
 for (let i = 0; i < GATES.length; i += 2)
   if (GATES[i + 1][1]) delays.push((Date.parse(GATES[i + 1][1]) - Date.parse(GATES[i][1])) / 864e5);
 const DAYS = delays.reduce((a, b) => a + b) / delays.length;
-// How late billing goes in each month, in months. Made up, but the same run every time:
-// 30% on time, 35% one gate late, 35% a month late (then sent along with the next month's).
+// How late billing goes in each month, in months. Never on time. Made up, but the same run
+// every time: one gate late, or a month late and then sent along with the next month's.
 const GATE_LATE = DAYS * 12 / 365;
 let seed = 7;
 const random = () => (seed = seed * 48271 % 2147483647) / 2147483647;
 const LATE = [];
 for (let m = 0; m < 120; m++) {
-  const r = random();
-  LATE.push(LATE[m - 1] === 1 || r < 0.3 ? 0 : r < 0.65 ? GATE_LATE : 1);
+  LATE.push(LATE[m - 1] !== 1 && random() < 0.5 ? 1 : GATE_LATE);
 }
 // Interest from how many months sooner each month's money arrives, compounding in the account.
 function interestOver(late) {
@@ -114,6 +113,7 @@ function interestOver(late) {
 // Both accounts are measured against the same worst case: every month going in a month late.
 const SOONER = { hit: LATE.map(() => 1), miss: LATE.map(late => 1 - late) };
 const INTEREST = { hit: interestOver(SOONER.hit), miss: interestOver(SOONER.miss) };
+console.assert(LATE.every(late => late > 0), 'never on time');
 console.assert(delays.length === 11 && Math.abs(DAYS - 189 / 11) < 1e-9, 'gate delays');
 console.assert(Math.round(interestOver(Array(60).fill(GATE_LATE)).at(-1)) === 37451, 'interest');
 
@@ -140,16 +140,18 @@ for (const r of RAMPS) {
   r.y = x => r.y0 + (x - r.x0) * r.slope;
 }
 const MONTH_STEPS = 72;                              // one month = 1.2 seconds at 60 steps/s
-// When month m's billing gets through each gate: [CSS, state] as [opens, stays open], in months.
+// When the gates open for month m: [CSS, state] as [opens, stays open], in months; null if
+// they stay shut. A month that is a month late waits and leaves with the next month's.
 function openings(id, m) {
-  const late = id === 'hit' ? 0 : LATE[m], oneGate = late > 0 && late < 1;
-  const css = m + 0.45 + (oneGate ? 0.5 : late);
-  return [[css, oneGate ? 0.27 : 0.45], [css + 0.65, 0.36]];
+  if (id === 'hit') return m < MONTHS ? [[m + 0.45, 0.45], [m + 1.1, 0.36]] : null;
+  const sends = m < MONTHS ? LATE[m] < 1 : LATE[m - 1] === 1; // the last one still has to go
+  return sends ? [[m + 0.75, 0.46], [m + 1.35, 0.58]] : null;
 }
 const isOpen = (id, gate, time) => [0, 1, 2, 3].some(back => {
   const m = Math.floor(time) - back;
-  if (m < 0 || m >= MONTHS) return false;
-  const [at, length] = openings(id, m)[gate];
+  const when = m >= 0 && m <= MONTHS && openings(id, m);
+  if (!when) return false;
+  const [at, length] = when[gate];
   return time >= at && time < at + length;
 });
 
@@ -318,7 +320,7 @@ function render() {
     $(w.id + 'Total').textContent = '+' + dollars(INTEREST[w.id][month]);
     const late = LATE[Math.min(month, MONTHS - 1)];
     $(w.id + 'Bal').textContent = t >= MONTHS ? ''
-      : w.id === 'miss' ? ['sent on time', 'one gate late', 'a month late'][late === 0 ? 0 : late < 1 ? 1 : 2]
+      : w.id === 'miss' ? late < 1 ? 'one gate late' : 'a month late'
       : 'sent on time';
   }
   $('scrub').value = t;
