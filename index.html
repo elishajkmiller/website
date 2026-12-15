@@ -98,6 +98,16 @@
     </div>
   </section>
 
+  <section class="orbs" aria-labelledby="orbs-title">
+    <div class="orbs-head">
+      <h2 id="orbs-title">Hexorbs</h2>
+      <a href="/studio/orb/">Open the explorer</a>
+    </div>
+    <p class="orbs-note">Each planet is one of my code repos. The core holds its constants and config, and every shell out from there is one file. Each white tile is a function, and the pipes running through the holes are calls between them. Tap a planet to present it layer by layer.</p>
+    <div class="orbs-stage" id="orbs"><canvas id="orbs-c" aria-hidden="true"></canvas></div>
+    <nav class="orbs-list" id="orbs-list" aria-label="Present a repo"></nav>
+  </section>
+
   <section class="help" aria-labelledby="help-title">
     <div>
       <h2 id="help-title">Free help for Joplin-area nonprofits</h2>
@@ -120,6 +130,7 @@
 
 <footer id="foot"></footer>
 <script src="/components/nav.js"></script>
+<script type="module" src="/studio/orbs-home.js"></script>
 
 <script>
 (function(){

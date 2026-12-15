@@ -1,32 +1,35 @@
-@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Source+Sans+3:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Ubuntu+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Ubuntu+Sans+Mono:wght@400;500&display=swap');
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --red: #e53e3e;
-  --red-soft: #fc8181;
-  --red-dim: #742a2a;
-  --red-faint: #1a0a0a;
-  --fg: #f4f2ef;
-  --muted: #a39e98;
-  --bg: #0d0d0c;
-  --bg2: #161514;
-  --bg3: #1f1e1c;
-  --border: #2a2826;
-  --border2: #3a3835;
-  --radius: 14px;
+  /* the hexagon planet theme: black, white and one red, like the studio slides */
+  --red: #ff1a1a;
+  --red-soft: #ff5a5a;
+  --red-dim: #7a0d0d;
+  --red-faint: #160303;
+  --fg: #ffffff;
+  --muted: #9a9a9a;
+  --bg: #000000;
+  --bg2: #0b0b0b;
+  --bg3: #161616;
+  --border: #2c2c2c;
+  --border2: #4a4a4a;
+  --radius: 0px;
   --wide: 1080px;
+  --hex: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
+  --cut: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
 }
 
 html { scroll-behavior: smooth; }
 
 body {
   background:
-    radial-gradient(900px 420px at 78% -80px, rgba(229, 62, 62, 0.13), transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0 56 16.2v32.3L28 64.7 0 48.5V16.2zM28 64.7V97M0 48.5l-28 16.2M56 48.5l28 16.2' fill='none' stroke='%23ffffff' stroke-opacity='.045'/%3E%3C/svg%3E") 0 0/56px 97px,
     var(--bg);
   background-attachment: fixed;
   color: var(--fg);
-  font-family: 'Source Sans 3', sans-serif;
+  font-family: 'Ubuntu Sans', sans-serif;
   font-size: 16px;
   line-height: 1.65;
   min-height: 100vh;
@@ -43,7 +46,7 @@ a { color: inherit; text-decoration: none; }
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(13, 13, 12, 0.82);
+  background: rgba(0, 0, 0, 0.86);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
@@ -64,7 +67,7 @@ a { color: inherit; text-decoration: none; }
   align-items: center;
   gap: 10px;
   flex: none;
-  font-family: 'Source Serif 4', serif;
+  font-family: 'Ubuntu Sans', sans-serif;
   font-size: 17px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -165,7 +168,7 @@ a { color: inherit; text-decoration: none; }
 
 /* TYPOGRAPHY */
 .page-title {
-  font-family: 'Source Serif 4', serif;
+  font-family: 'Ubuntu Sans', sans-serif;
   font-size: clamp(32px, 5vw, 46px);
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -182,7 +185,7 @@ a { color: inherit; text-decoration: none; }
 .divider { height: 1px; background: var(--border); margin: 28px 0 32px; }
 
 .section-head {
-  font-family: 'Source Serif 4', serif;
+  font-family: 'Ubuntu Sans', sans-serif;
   font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -190,7 +193,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .hero-intro {
-  font-family: 'Source Serif 4', serif;
+  font-family: 'Ubuntu Sans', sans-serif;
   font-size: 20px;
   font-weight: 300;
   font-style: italic;
@@ -206,7 +209,7 @@ a { color: inherit; text-decoration: none; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font: 600 14px 'Source Sans 3', sans-serif;
+  font: 600 14px 'Ubuntu Sans', sans-serif;
   padding: 9px 18px;
   border-radius: 10px;
   border: 1px solid var(--red);
@@ -257,7 +260,7 @@ a { color: inherit; text-decoration: none; }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-family: 'Source Sans 3', sans-serif;
+  font-family: 'Ubuntu Sans', sans-serif;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -289,7 +292,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .home-name {
-  font-family: 'Source Serif 4', serif;
+  font-family: 'Ubuntu Sans', sans-serif;
   font-size: clamp(34px, 5vw, 50px);
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -358,7 +361,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .help h2 {
-  font-family: 'Source Serif 4', serif;
+  font-family: 'Ubuntu Sans', sans-serif;
   font-size: 26px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -397,7 +400,7 @@ a.proj:hover { border-color: var(--red); transform: translateY(-2px); }
 .proj-cats { display: flex; gap: 6px; flex-wrap: wrap; }
 
 .proj-title {
-  font-family: 'Source Serif 4', serif;
+  font-family: 'Ubuntu Sans', sans-serif;
   font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -424,7 +427,7 @@ a.proj:hover { border-color: var(--red); transform: translateY(-2px); }
 .cat-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.25rem; }
 
 .cat-filter {
-  font-family: 'Source Sans 3', sans-serif;
+  font-family: 'Ubuntu Sans', sans-serif;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -455,7 +458,7 @@ a.proj:hover { border-color: var(--red); transform: translateY(-2px); }
   margin-top: 1rem;
 }
 
-.empty-title { font-family: 'Source Serif 4', serif; font-size: 18px; font-style: italic; margin-bottom: 5px; }
+.empty-title { font-family: 'Ubuntu Sans', sans-serif; font-size: 18px; font-style: italic; margin-bottom: 5px; }
 .empty-sub { font-size: 14px; color: var(--muted); }
 
 /* POST LIST ITEMS */
@@ -485,7 +488,7 @@ a.proj:hover { border-color: var(--red); transform: translateY(-2px); }
 .post-cat + .post-cat::before { content: "\00b7"; margin-right: 4px; color: var(--muted); }
 
 .post-title {
-  font-family: 'Source Serif 4', serif;
+  font-family: 'Ubuntu Sans', sans-serif;
   font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -499,7 +502,7 @@ a.proj:hover { border-color: var(--red); transform: translateY(-2px); }
 
 /* BLOG POST BODY */
 .post-body {
-  font-family: 'Source Serif 4', serif;
+  font-family: 'Ubuntu Sans', sans-serif;
   font-size: 18px;
   font-weight: 300;
   color: #e6e3df;
@@ -515,7 +518,7 @@ a.proj:hover { border-color: var(--red); transform: translateY(-2px); }
 .post-body strong { color: var(--fg); font-weight: 600; }
 
 .post-body h2 {
-  font-family: 'Source Sans 3', sans-serif;
+  font-family: 'Ubuntu Sans', sans-serif;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -525,7 +528,7 @@ a.proj:hover { border-color: var(--red); transform: translateY(-2px); }
 }
 
 .post-body h3 {
-  font-family: 'Source Serif 4', serif;
+  font-family: 'Ubuntu Sans', sans-serif;
   font-size: 21px;
   font-weight: 600;
   margin: 2rem 0 0.75rem;
@@ -578,7 +581,7 @@ a.proj:hover { border-color: var(--red); transform: translateY(-2px); }
 }
 
 .post-meta-title {
-  font-family: 'Source Serif 4', serif;
+  font-family: 'Ubuntu Sans', sans-serif;
   font-size: clamp(30px, 5vw, 42px);
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -587,7 +590,7 @@ a.proj:hover { border-color: var(--red); transform: translateY(-2px); }
 }
 
 .post-meta-desc {
-  font-family: 'Source Serif 4', serif;
+  font-family: 'Ubuntu Sans', sans-serif;
   font-size: 18px;
   font-style: italic;
   font-weight: 300;
@@ -640,3 +643,32 @@ a.proj:hover { border-color: var(--red); transform: translateY(-2px); }
   .crow { flex-direction: column; align-items: stretch; padding: 12px; }
   .crow .btn { justify-content: center; }
 }
+
+
+/* HEXAGON THEME: square corners become cut corners, pills and buttons become hexagons */
+.brand img { border-radius: 0; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); border: 0; }
+.tab.active::after { left: 50%; right: auto; width: 10px; height: 10px; bottom: 6px; margin-left: -5px; border-radius: 0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.btn, .chip, .pill, .rss-pill, .cat-filter, .flipbtn { border-radius: 0 !important; clip-path: var(--hex); padding-left: 20px; padding-right: 20px; }
+.btn.alt, .flipbtn { background: var(--bg3) !important; color: var(--fg) !important; border-color: transparent !important; }
+.btn.alt:hover, .flipbtn:hover { background: var(--red) !important; color: #fff !important; }
+.proj, .dl, .help, .empty-block, .crow, .dl-col { border-radius: 0 !important; clip-path: var(--cut); }
+a.proj:hover { border-color: var(--fg); transform: none; box-shadow: inset 3px 0 0 var(--red); }
+.post-item { border-radius: 0; }
+.rss-dot, .pill::before { border-radius: 0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+code, pre, kbd { font-family: 'Ubuntu Sans Mono', monospace; }
+
+/* HEXORBS on the home page */
+.orbs { margin-top: 64px; }
+.orbs-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.orbs-head h2 { font-size: 26px; font-weight: 500; letter-spacing: -0.01em; }
+.orbs-head a { color: var(--muted); font-size: 14px; }
+.orbs-head a:hover { color: var(--red-soft); }
+.orbs-note { color: var(--muted); font-size: 15px; max-width: 640px; margin-bottom: 18px; }
+.orbs-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 340px; }
+.orbs-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: pan-y; }
+.orb-tag { position: absolute; transform: translate(-50%, 0); text-align: center; pointer-events: none; white-space: nowrap; }
+.orb-tag b { display: block; font-weight: 500; font-size: 15px; }
+.orb-tag span { color: var(--muted); font-size: 12px; font-family: 'Ubuntu Sans Mono', monospace; }
+.orb-tag.hot b { color: var(--red); }
+.orbs-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+@media (max-width: 640px) { .orbs-stage { aspect-ratio: 3 / 4; } }

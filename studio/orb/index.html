@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hexorb · BeeTech Studio</title>
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu+Sans:wght@300;400;500;700&family=Ubuntu+Sans+Mono&display=swap">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --fg: #fff; --dim: #9a9a9a; --red: #ff1a1a; --line: #333; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; background: #000; color: var(--fg); font: 15px/1.5 'Ubuntu Sans', sans-serif; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  .bar { position: fixed; left: 0; right: 0; top: 0; display: flex; gap: 10px; align-items: center; padding: 12px max(14px, env(safe-area-inset-left)); pointer-events: none; }
+  .bar > * { pointer-events: auto; }
+  .hexbtn { font: 500 14px 'Ubuntu Sans', sans-serif; color: #000; background: var(--fg); border: 0; padding: 8px 18px; cursor: pointer; text-decoration: none;
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%); }
+  .hexbtn.red { background: var(--red); color: #fff; }
+  .hexbtn.ghost { background: #1a1a1a; color: var(--fg); }
+  select { font: 500 14px 'Ubuntu Sans', sans-serif; background: #000; color: var(--fg); border: 1px solid #555; padding: 7px 10px; }
+  .grow { flex: 1; }
+  .low { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-bottom)); display: grid; gap: 6px; pointer-events: none; }
+  .low > * { pointer-events: auto; }
+  .layer { font: 14px 'Ubuntu Sans Mono', monospace; color: var(--dim); }
+  .layer b { color: var(--fg); font-weight: 500; }
+  input[type=range] { width: 100%; accent-color: var(--red); }
+  .info { position: fixed; right: max(14px, env(safe-area-inset-right)); top: 64px; width: min(340px, calc(100% - 28px)); max-height: calc(100% - 170px); overflow: auto;
+    background: rgba(0,0,0,.82); border: 1px solid #444; padding: 14px 16px; }
+  .info h2 { font: 500 18px 'Ubuntu Sans Mono', monospace; word-break: break-all; }
+  .info .sub { color: var(--dim); font-size: 13px; margin: 2px 0 10px; }
+  .info h3 { font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 10px 0 4px; }
+  .info h3 i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; font-style: normal; }
+  .info button.fn { display: block; width: 100%; text-align: left; font: 13px 'Ubuntu Sans Mono', monospace; color: var(--fg); background: none; border: 0; padding: 3px 0; cursor: pointer; }
+  .info button.fn:hover { color: var(--red); }
+  .info .x { position: absolute; right: 10px; top: 8px; background: none; border: 0; color: var(--dim); font-size: 20px; cursor: pointer; }
+  .legend { font-size: 12px; color: var(--dim); }
+  .legend i { display: inline-block; width: 16px; height: 3px; vertical-align: middle; margin: 0 5px 0 10px; }
+  .legend i:first-child { margin-left: 0; }
+  /* present mode */
+  .cap { position: fixed; left: max(28px, env(safe-area-inset-left)); bottom: max(26px, env(safe-area-inset-bottom)); right: 28px; pointer-events: none; }
+  .cap .k { font: 500 13px 'Ubuntu Sans Mono', monospace; letter-spacing: .1em; color: var(--red); text-transform: uppercase; }
+  .cap .t { font: 500 clamp(22px, 4.2vw, 44px)/1.1 'Ubuntu Sans', sans-serif; margin: 4px 0; word-break: break-word; }
+  .cap .s { color: var(--dim); font-size: clamp(13px, 1.6vw, 17px); }
+  .go { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.55); }
+  .go div { text-align: center; }
+  .go p { color: var(--dim); margin-top: 12px; font-size: 13px; }
+  .err { position: fixed; inset: 0; display: grid; place-items: center; color: var(--dim); }
+  body.present .bar, body.present .low, body.present .info { display: none !important; }
+  body:not(.present) .cap { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="The repo as a hexagon planet. Drag to spin, tap a tile to see the function."></canvas>
+
+<div class="bar">
+  <a class="hexbtn ghost" href="/" aria-label="Home">Home</a>
+  <select id="repo" aria-label="Repo"></select>
+  <span class="grow"></span>
+  <button class="hexbtn red" id="present" type="button">Present</button>
+</div>
+
+<div class="low">
+  <div class="legend"><i style="background:#fff"></i>calls (pulse runs into the callee) <i style="background:#9a9a9a"></i>constant reads <i style="background:var(--red)"></i>picked</div>
+  <div class="layer" id="lname"></div>
+  <input type="range" id="peel" min="0" max="0" value="0" aria-label="Peel the layers: show from the core out to this one">
+</div>
+
+<aside class="info" id="info" hidden aria-live="polite"></aside>
+
+<div class="cap" aria-live="polite"><div class="k" id="ck"></div><div class="t" id="ct"></div><div class="s" id="cs"></div></div>
+<div class="go" id="go" hidden><div><button class="hexbtn red" id="start" type="button">Start presenting</button>
+  <p>Next: tap the right side, Space or the arrow keys. Back: tap the left side. Esc leaves.</p></div></div>
+<div class="err" id="err" hidden></div>
+
+<script>
+  addEventListener('error', (e) => { const el = document.getElementById('err'); el.textContent = 'Something broke: ' + e.message; el.hidden = false; window.__err = e.message + ' ' + (e.filename || '') + ':' + (e.lineno || ''); });
+</script>
+<script type="module">
+import { THREE, Orb, loadOrb, spinControls } from '/studio/orb.js';
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#000');
+scene.fog = new THREE.Fog(0x000000, 2.6, 4.6);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 50);
+camera.position.set(0, 0, 3.4);
+scene.add(new THREE.AmbientLight(0xffffff, 1.3));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(-1.5, 2, 3);
+scene.add(sun);
+const raycaster = new THREE.Raycaster();
+
+let orb = null, step = 0, present = false, flash = 0, face = null, zoomTo = null;
+const holder = new THREE.Group();
+scene.add(holder);
+
+function size() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', size);
+size();
+
+const controls = spinControls(canvas, holder, camera, { onTap: tap });
+
+function tap(x, y) {
+  if (present) { go(x > innerWidth / 2 ? 1 : -1); return; }
+  raycaster.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1), camera);
+  show(orb && orb.pick(raycaster));
+}
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function show(i, turn) {
+  if (!orb) return;
+  orb.select(i);
+  const box = $('info');
+  if (i == null) { box.hidden = true; return; }
+  if (orb.data.items[i][0] > orb.top) setTop(orb.data.items[i][0]);
+  if (turn) face = new THREE.Quaternion().setFromUnitVectors(orb.lay.dir[i].clone().normalize(), new THREE.Vector3(0, 0, 1));
+  const f = orb.info(i);
+  const list = (ids) => ids.slice(0, 40).map(j => '<button class="fn" data-i="' + j + '">' + esc(orb.data.items[j][1]) +
+    ' <span style="color:#777">' + esc(orb.data.layers[orb.data.items[j][0]].file.split('/').pop()) + '</span></button>').join('') +
+    (ids.length > 40 ? '<div class="sub">and ' + (ids.length - 40) + ' more</div>' : '');
+  box.innerHTML = '<button class="x" aria-label="Close">&times;</button><h2>' + esc(f.name) + '</h2>' +
+    '<div class="sub">' + esc(f.kind) + ' in ' + esc(f.file) + ', layer ' + f.layer + (f.kind === 'function' ? ', ' + f.lines + ' lines' : '') + '</div>' +
+    (f.callers.length ? '<h3><i style="background:var(--red)"></i>Called by ' + f.callers.length + '</h3>' + list(f.callers) : '') +
+    (f.calls.length ? '<h3><i style="background:#fff"></i>Calls ' + f.calls.length + '</h3>' + list(f.calls) : '') +
+    (f.reads.length ? '<h3><i style="background:#9a9a9a"></i>' + (f.kind === 'function' ? 'Reads ' : 'Read by ') + f.reads.length + '</h3>' + list(f.reads) : '') +
+    (f.callers.length + f.calls.length + f.reads.length ? '' : '<div class="sub">No pipes: nothing found calling it or called by it.</div>');
+  box.hidden = false;
+}
+$('info').addEventListener('click', (e) => {
+  if (e.target.closest('.x')) return show(null);
+  const b = e.target.closest('button.fn');
+  if (b) show(+b.dataset.i, true);
+});
+
+const fit = (k) => Math.max(1.3, orb.lay.layers[k].radius * 2.8 + 0.4);   // camera distance that frames shell k
+function setTop(k) {
+  orb.setTop(k);
+  $('peel').value = orb.top;
+  const L = orb.data.layers[orb.top];
+  $('lname').innerHTML = 'Layer <b>' + orb.top + '</b> of ' + (orb.data.layers.length - 1) + ': <b>' + esc(L.file) + '</b>, ' + orb.lay.layers[orb.top].count + ' tiles';
+}
+$('peel').addEventListener('input', (e) => { setTop(+e.target.value); zoomTo = fit(orb.top); });
+
+// Present: build the planet from the core out, one file per step.
+function caption() {
+  const n = orb.data.layers.length;
+  if (step >= n) {
+    $('ck').textContent = orb.data.title;
+    $('ct').textContent = 'The whole planet';
+    $('cs').textContent = (n - 1) + ' files, ' + orb.data.items.filter(i => i[3] === 0).length + ' functions, ' + orb.data.links.length + ' pipes and wires';
+    return;
+  }
+  const L = orb.lay.layers[step];
+  $('ck').textContent = step === 0 ? orb.data.title + ', the core' : 'Layer ' + step + ' of ' + (n - 1);
+  $('ct').textContent = step === 0 ? 'Constants and config' : L.file;
+  $('cs').textContent = L.count + (step === 0 ? ' constants and settings' : ' functions') + (step ? ', ' + L.lines + ' lines' : '');
+}
+function go(d) {
+  const n = orb.data.layers.length;
+  step = Math.max(0, Math.min(n, step + d));
+  setTop(Math.min(step, n - 1));
+  if (d > 0 && step < n) flash = 1;
+  zoomTo = fit(Math.min(step, n - 1));
+  caption();
+}
+function enterPresent() {
+  present = true;
+  document.body.classList.add('present');
+  $('go').hidden = true;
+  show(null);
+  step = 0;
+  go(0);
+  flash = 1;
+  if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+}
+function leavePresent() {
+  present = false;
+  document.body.classList.remove('present');
+  zoomTo = 3.4;
+  setTop(orb.data.layers.length - 1);
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+$('present').addEventListener('click', enterPresent);
+$('start').addEventListener('click', enterPresent);
+addEventListener('keydown', (e) => {
+  if (e.target.closest && e.target.closest('select,input')) return;
+  if (!$('go').hidden && ['ArrowRight', ' ', 'PageDown', 'ArrowDown', 'Enter'].includes(e.key)) { e.preventDefault(); return enterPresent(); }
+  if (!present) { if (e.key === 'p') enterPresent(); if (e.key === 'Escape') show(null); return; }
+  if (['ArrowRight', ' ', 'PageDown', 'ArrowDown', 'Enter'].includes(e.key)) { e.preventDefault(); go(1); }
+  else if (['ArrowLeft', 'PageUp', 'ArrowUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(-1); }
+  else if (e.key === 'Escape') leavePresent();
+});
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && present) leavePresent(); });
+
+async function open(repo) {
+  try {
+    const data = await loadOrb(repo);
+    if (orb) { holder.remove(orb.group); orb.group.traverse(o => { o.geometry && o.geometry.dispose(); }); }
+    orb = new Orb(data);
+    holder.add(orb.group);
+    holder.quaternion.setFromEuler(new THREE.Euler(0.35, -0.5, 0));
+    $('peel').max = data.layers.length - 1;
+    setTop(data.layers.length - 1);
+    document.title = data.title + ' hexorb · BeeTech Studio';
+    $('err').hidden = true;
+  } catch (e) {
+    $('err').textContent = 'Could not load that hexorb: ' + e.message;
+    $('err').hidden = false;
+  }
+}
+
+const list = await (await fetch('/studio/orbs/index.json')).json();
+const repo = list.some(o => o.repo === params.get('repo')) ? params.get('repo') : list[0].repo;
+$('repo').innerHTML = list.map(o => '<option value="' + esc(o.repo) + '"' + (o.repo === repo ? ' selected' : '') + '>' + esc(o.title) + '</option>').join('');
+$('repo').addEventListener('change', (e) => { history.replaceState(null, '', '?repo=' + encodeURIComponent(e.target.value)); show(null); open(e.target.value); });
+await open(repo);
+if (params.get('present') === '1') $('go').hidden = false;
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(0.05, clock.getDelta());
+  const t = clock.elapsedTime;
+  if (!orb) return;
+  orb.tick(t);
+  if (face) { holder.quaternion.slerp(face, 0.08); if (holder.quaternion.angleTo(face) < 0.01) face = null; }
+  else if (!controls.coast() && (present || orb.selected == null)) holder.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), dt * 0.12);
+  if (zoomTo != null) { camera.position.z += (zoomTo - camera.position.z) * 0.06; if (Math.abs(zoomTo - camera.position.z) < 0.002) zoomTo = null; }
+  scene.fog.near = camera.position.z - 0.8; scene.fog.far = camera.position.z + 1.2;
+  if (flash > 0) {
+    flash = Math.max(0, flash - dt * 1.4);
+    orb.meshes[orb.top].material.emissive.setRGB(flash, 0, 0);
+  } else orb.meshes.forEach(m => m.material.emissive.setRGB(0, 0, 0));
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
