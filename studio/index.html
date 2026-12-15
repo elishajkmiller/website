@@ -101,7 +101,7 @@ async function startCamera() {
   if (camStream) camStream.getTracks().forEach((t) => t.stop())
   camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false })
   cam.srcObject = camStream
-  await cam.play()
+  try { await cam.play() } catch (e) { if (e.name !== "AbortError") throw e }   // AbortError: a newer start (Flip) took over, and it plays
 }
 
 function cover(v, x, y, w, h, mirror) {   // draws v filling the box, cropped, like object-fit: cover
@@ -202,7 +202,13 @@ $("save").onclick = () => {
 $("prev").onclick = () => go(-1)
 $("next").onclick = () => go(1)
 $("rec").onclick = toggleRecord
-$("flip").onclick = async () => { facing = facing === "user" ? "environment" : "user"; try { await startCamera() } catch (e) { say("camera: " + e.message) } }
+$("flip").onclick = async () => {   // disabled while it switches, so taps cannot stack up camera starts
+  if ($("flip").disabled) return
+  $("flip").disabled = true
+  facing = facing === "user" ? "environment" : "user"
+  try { await startCamera() } catch (e) { say("camera: " + e.message) }
+  $("flip").disabled = false
+}
 document.querySelectorAll("[data-layout]").forEach((b) => (b.onclick = () => setLayout(b.dataset.layout)))
 cv.addEventListener("click", (e) => { const x = e.clientX / innerWidth; if (x > 0.66) go(1); else if (x < 0.33) go(-1) })
 
@@ -228,6 +234,8 @@ window.addEventListener("beforeunload", (e) => { if (rec || (take && take.sent <
 })()
 
 $("go").onclick = async () => {
+  if ($("go").disabled) return   // a second tap while starting would restart the camera under the first
+  $("go").disabled = true
   try {
     deck = $("deck").value
     slides = await (await fetch(deck + "/script.json" + q)).json()
@@ -235,7 +243,9 @@ $("go").onclick = async () => {
     await startCamera()
   } catch (e) {
     say("could not start: " + e.message)
-    $("start").querySelector("p").textContent = "Could not start: " + e.message + ". The camera only works over https, and the page needs camera and microphone permission."
+    const perm = ["NotAllowedError", "SecurityError", "NotFoundError", "NotReadableError"].includes(e.name)
+    $("start").querySelector("p").textContent = "Could not start: " + e.message + (perm ? ". The camera only works over https, the page needs camera and microphone permission, and no other app may be using the camera." : ". Tap Start camera to try again.")
+    $("go").disabled = false
     return
   }
   $("start").hidden = true
