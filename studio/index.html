@@ -37,8 +37,9 @@
   <div>
     <h1>BeeTech Studio</h1>
     <label>Deck <select id="deck"></select></label>
-    <p>Slides, your camera and your voice, recorded into one video. Tap the right side of the picture for the next slide, the left side to go back. A keyboard works too: Right, Space or Page Down for next, Left or Page Up for back, 1 2 3 for the layouts, F to flip the camera, R to record. The glasses' Script app follows along and can change slides.</p>
+    <p>Slides, your camera and your voice, recorded into one video. Tap the right side of the picture for the next slide, the left side to go back. A keyboard works too: Right, Space or Page Down for next, Left or Page Up for back, 1 2 3 for the layouts, F to flip the camera, R to record. The glasses' Script app follows along and can change slides. Just watch opens the slides without the camera or recording.</p>
     <button id="go">Start camera</button>
+    <button id="watch">Just watch</button>
   </div>
 </div>
 <script>
@@ -178,6 +179,7 @@ async function send() {   // sends waiting chunks one at a time; retries every 2
 }
 
 function toggleRecord() {
+  if (watching) return
   if (rec) { rec.stop(); return }
   const type = pickType()
   const stream = cv.captureStream(30)
@@ -217,8 +219,8 @@ document.addEventListener("keydown", (e) => {   // a Bluetooth keyboard (the Cha
   const k = e.key, act = {
     ArrowRight: () => go(1), " ": () => go(1), PageDown: () => go(1), ArrowDown: () => go(1),
     ArrowLeft: () => go(-1), PageUp: () => go(-1), ArrowUp: () => go(-1), Backspace: () => go(-1),
-    "1": () => setLayout("bubble"), "2": () => setLayout("slide"), "3": () => setLayout("cam"),
-    f: () => $("flip").click(), r: toggleRecord,
+    "1": () => setLayout("bubble"), "2": () => setLayout("slide"), "3": () => { if (!watching) setLayout("cam") },
+    f: () => { if (!watching) $("flip").click() }, r: toggleRecord,
   }[k.length === 1 ? k.toLowerCase() : k]
   if (act) { e.preventDefault(); act() }
 })
@@ -233,19 +235,26 @@ window.addEventListener("beforeunload", (e) => { if (rec || (take && take.sent <
   } catch { $("start").querySelector("p").textContent = "Could not load the list of decks." }
 })()
 
-$("go").onclick = async () => {
+// Just watch: the slides alone, no camera or mic; the hexagon the face would fill stays a black cell, and nothing records
+let watching = false
+async function begin(camera) {
   if ($("go").disabled) return   // a second tap while starting would restart the camera under the first
-  $("go").disabled = true
+  $("go").disabled = $("watch").disabled = true
   try {
     deck = $("deck").value
     slides = await (await fetch(deck + "/script.json" + q)).json()
-    mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false })
-    await startCamera()
+    if (camera) {
+      mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false })
+      await startCamera()
+    } else {
+      watching = true
+      for (const b of [$("flip"), $("rec"), document.querySelector('[data-layout="cam"]')]) b.hidden = true
+    }
   } catch (e) {
     say("could not start: " + e.message)
     const perm = ["NotAllowedError", "SecurityError", "NotFoundError", "NotReadableError"].includes(e.name)
     $("start").querySelector("p").textContent = "Could not start: " + e.message + (perm ? ". The camera only works over https, the page needs camera and microphone permission, and no other app may be using the camera." : ". Tap Start camera to try again.")
-    $("go").disabled = false
+    $("go").disabled = $("watch").disabled = false
     return
   }
   $("start").hidden = true
@@ -257,6 +266,8 @@ $("go").onclick = async () => {
   draw()
   pollState()
 }
+$("go").onclick = () => begin(true)
+$("watch").onclick = () => begin(false)
 </script>
 </body>
 </html>
