@@ -15,6 +15,7 @@
   #rec[aria-pressed="true"] { background: #ff1a1a; border-color: #ff1a1a; color: #fff; }
   #info { flex: 1; min-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #start { position: fixed; inset: 0; display: grid; place-items: center; background: #000; text-align: center; padding: 24px; }
+  [hidden] { display: none !important; }   /* #start sets display: grid, which would otherwise beat the hidden attribute */
   #start p { color: #9a9a9a; max-width: 32em; }
   #start button, #start select { font-size: 20px; padding: 14px 28px; }
   #start select { background: #000; color: #fff; border: 2px solid #fff; padding: 8px; margin: 0 0 16px 8px; }
