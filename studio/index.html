@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BeeTech Studio</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; font: 15px system-ui, sans-serif; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; touch-action: manipulation; }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 6px 8px;
+         background: rgba(0, 0, 0, .78); transition: opacity .3s; }
+  #bar.dim { opacity: .15; }
+  button { background: #000; color: #fff; border: 2px solid #fff; border-radius: 4px; padding: 8px 12px; font: inherit; min-height: 40px; }
+  button[aria-pressed="true"] { background: #fff; color: #111; font-weight: 700; }
+  #rec[aria-pressed="true"] { background: #ff1a1a; border-color: #ff1a1a; color: #fff; }
+  #info { flex: 1; min-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #start { position: fixed; inset: 0; display: grid; place-items: center; background: #000; text-align: center; padding: 24px; }
+  #start p { color: #9a9a9a; max-width: 32em; }
+  #start button, #start select { font-size: 20px; padding: 14px 28px; }
+  #start select { background: #000; color: #fff; border: 2px solid #fff; padding: 8px; margin: 0 0 16px 8px; }
+</style>
+</head>
+<body>
+<canvas id="out" width="1280" height="720" aria-label="What is being recorded"></canvas>
+<div id="bar" role="toolbar" aria-label="Studio controls">
+  <button id="prev" aria-label="Previous slide">&#9664;</button>
+  <button id="next" aria-label="Next slide">&#9654;</button>
+  <button data-layout="bubble" aria-pressed="true">Slide + me</button>
+  <button data-layout="slide" aria-pressed="false">Slide</button>
+  <button data-layout="cam" aria-pressed="false">Camera</button>
+  <button id="flip">Flip</button>
+  <button id="rec" aria-pressed="false">Record</button>
+  <button id="save" hidden>Download take</button>
+  <span id="info" aria-live="polite"></span>
+</div>
+<div id="start">
+  <div>
+    <h1>BeeTech Studio</h1>
+    <label>Deck <select id="deck"></select></label>
+    <p>Slides, your camera and your voice, recorded into one video. Tap the right side of the picture for the next slide, the left side to go back. A keyboard works too: Right, Space or Page Down for next, Left or Page Up for back, 1 2 3 for the layouts, F to flip the camera, R to record. The glasses' Script app follows along and can change slides.</p>
+    <button id="go">Start camera</button>
+  </div>
+</div>
+<script>
+"use strict"
+const q = location.search   // ?t=TOKEN when studio.py serves this page; empty on the website copy (robin-studio/)
+// The website copy has no PC: a #pc=HOST:PORT&t=TOKEN link lets it reach studio.py for the glasses; without one it only records
+const hash = new URLSearchParams(location.hash.slice(1))
+const pc = q ? "" : hash.get("pc") && hash.get("t") ? "https://" + hash.get("pc") : null   // where /state lives; null: no PC
+const pcq = q || (pc ? "?t=" + encodeURIComponent(hash.get("t")) : "")
+const saving = !!q   // chunks are saved on the PC only when it served the page; otherwise Download take keeps them
+const $ = (id) => document.getElementById(id)
+const cv = $("out"), cx = cv.getContext("2d")
+const W = cv.width, H = cv.height
+let deck = "", slides = [], slide = 0, changed = 0, layout = "bubble", facing = "user"
+let shown = document.createElement("video"), loading = null   // the clip on screen, and the next one until it has a frame
+const cam = document.createElement("video")
+let camStream = null, mic = null
+for (const v of [shown, cam]) { v.muted = true; v.playsInline = true }
+
+function say(t) { $("info").textContent = t }
+
+function clipFor(i) {
+  const v = document.createElement("video")
+  v.muted = true; v.playsInline = true; v.preload = "auto"
+  const name = deck + "/clips/S" + String(i + 1).padStart(2, "0")
+  v.src = name + ".mp4" + q
+  fetch(name + ".json" + q).then((r) => r.json()).then((t) => { v.track = t }).catch(() => {})   // no track: no face on that slide
+  v.addEventListener("loadeddata", () => { if (loading === v) { shown.pause(); shown = v; loading = null } }, { once: true })
+  v.addEventListener("error", () => { if (loading === v) { loading = null; say("slide " + (i + 1) + " did not load: run ./render") } }, { once: true })
+  v.play().catch(() => {})
+  return v
+}
+
+function showSlide(i) {
+  slide = i
+  loading = clipFor(i)
+  const next = slides[i + 1]
+  say((i + 1) + "/" + slides.length + "  " + slides[i].title + (next ? "   next: " + next.title : ""))
+}
+
+async function go(delta) {
+  const i = Math.max(0, Math.min(slides.length - 1, slide + delta))
+  if (i === slide) return
+  changed = Date.now()
+  showSlide(i)
+  if (pc === null) return
+  try { await fetch(pc + "/state" + pcq, { method: "POST", body: JSON.stringify({ slide: i }) }) } catch { say("PC not reachable: the glasses will not follow") }
+}
+
+async function pollState() {   // the glasses can change the slide too
+  if (pc === null) return
+  try {
+    const s = await (await fetch(pc + "/state" + pcq)).json()
+    if (s.slide !== slide && !loading && Date.now() - changed > 1500) showSlide(s.slide)   // not an answer from before our own change
+  } catch { /* try again next time */ }
+  setTimeout(pollState, 400)
+}
+
+async function startCamera() {
+  if (camStream) camStream.getTracks().forEach((t) => t.stop())
+  camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false })
+  cam.srcObject = camStream
+  await cam.play()
+}
+
+function cover(v, x, y, w, h, mirror) {   // draws v filling the box, cropped, like object-fit: cover
+  const vw = v.videoWidth, vh = v.videoHeight
+  if (!vw) return
+  const s = Math.max(w / vw, h / vh), sw = w / s, sh = h / s
+  cx.save()
+  if (mirror) { cx.translate(x + w, y); cx.scale(-1, 1); x = 0; y = 0 }
+  cx.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, x, y, w, h)
+  cx.restore()
+}
+
+function draw() {
+  cx.fillStyle = "#000"
+  cx.fillRect(0, 0, W, H)
+  const mirror = facing === "user"
+  if (layout === "cam") cover(cam, 0, 0, W, H, mirror)
+  else {
+    if (shown.readyState >= 2) cx.drawImage(shown, 0, 0, W, H)
+    const fr = shown.track && shown.track.frames
+    if (layout === "bubble" && cam.videoWidth && fr) {   // the face hexagon the clip's track says is up now (slides.py track())
+      const f = fr[Math.min(fr.length - 1, Math.round(shown.currentTime * shown.track.fps))]
+      if (f[0] > 0) {
+        const xs = f.filter((_, i) => i % 2), ys = f.filter((_, i) => i && i % 2 === 0)
+        const x0 = Math.min(...xs), y0 = Math.min(...ys), x1 = Math.max(...xs), y1 = Math.max(...ys)
+        cx.save()
+        cx.globalAlpha = f[0]
+        cx.beginPath(); xs.forEach((x, i) => cx.lineTo(x, ys[i])); cx.closePath()
+        cx.clip()
+        cover(cam, x0, y0, x1 - x0, y1 - y0, mirror)
+        cx.restore()
+      }
+    }
+  }
+  requestAnimationFrame(draw)
+}
+
+function setLayout(l) {
+  layout = l
+  document.querySelectorAll("[data-layout]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.layout === l)))
+}
+
+// Recording: the canvas plus the mic, cut into 3 second chunks that are sent to the server in order as they come.
+// Every chunk is also kept here until the take ends, so a lost connection never loses the take: Download take saves it.
+let rec = null, take = null
+function pickType() {
+  for (const t of ["video/mp4;codecs=avc1,mp4a", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"])
+    if (MediaRecorder.isTypeSupported(t)) return t
+  return ""
+}
+
+function stamp() {
+  const d = new Date(), p = (n) => String(n).padStart(2, "0")
+  return "take-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds())
+}
+
+async function send() {   // sends waiting chunks one at a time; retries every 2 seconds while the server is away
+  if (take.sending) return
+  take.sending = true
+  while (take.sent < take.chunks.length) {
+    try {
+      const r = await fetch("/upload" + q + "&name=" + take.name + "&ext=" + take.ext + "&part=" + take.sent, { method: "POST", body: take.chunks[take.sent] })
+      if (!r.ok) throw new Error(await r.text())
+      take.sent++
+      take.bytes += take.chunks[take.sent - 1].size
+    } catch (e) {
+      say("saving paused (" + String(e.message || e).slice(0, 40) + "), retrying")
+      await new Promise((ok) => setTimeout(ok, 2000))
+    }
+  }
+  take.sending = false
+  if (rec) say("REC " + take.name + "  saved " + (take.bytes / 1e6).toFixed(1) + " MB")
+  else say("saved recordings/" + take.name + "." + take.ext + " (" + (take.bytes / 1e6).toFixed(1) + " MB)")
+}
+
+function toggleRecord() {
+  if (rec) { rec.stop(); return }
+  const type = pickType()
+  const stream = cv.captureStream(30)
+  if (mic) mic.getAudioTracks().forEach((t) => stream.addTrack(t))
+  rec = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 6e6 } : {})
+  take = { name: stamp(), ext: (rec.mimeType || type).includes("mp4") ? "mp4" : "webm", chunks: [], sent: 0, bytes: 0, sending: false }
+  rec.ondataavailable = (e) => { if (e.data.size) { take.chunks.push(e.data); if (saving) send() } }
+  rec.onstop = () => { rec = null; $("rec").setAttribute("aria-pressed", "false"); $("rec").textContent = "Record"; $("save").hidden = false; $("bar").classList.remove("dim"); if (saving) send(); else say("stopped: Download take to keep it") }
+  rec.start(3000)
+  $("rec").setAttribute("aria-pressed", "true"); $("rec").textContent = "Stop"; $("save").hidden = true
+  $("bar").classList.add("dim")
+  say("REC " + take.name)
+}
+
+$("save").onclick = () => {
+  const a = document.createElement("a")
+  a.href = URL.createObjectURL(new Blob(take.chunks, { type: take.chunks[0]?.type }))
+  a.download = take.name + "." + take.ext
+  a.click()
+}
+
+$("prev").onclick = () => go(-1)
+$("next").onclick = () => go(1)
+$("rec").onclick = toggleRecord
+$("flip").onclick = async () => { facing = facing === "user" ? "environment" : "user"; try { await startCamera() } catch (e) { say("camera: " + e.message) } }
+document.querySelectorAll("[data-layout]").forEach((b) => (b.onclick = () => setLayout(b.dataset.layout)))
+cv.addEventListener("click", (e) => { const x = e.clientX / innerWidth; if (x > 0.66) go(1); else if (x < 0.33) go(-1) })
+
+document.addEventListener("keydown", (e) => {   // a Bluetooth keyboard (the CharaChorder) drives it
+  if (e.ctrlKey || e.altKey || e.metaKey || $("start").hidden === false) return
+  const k = e.key, act = {
+    ArrowRight: () => go(1), " ": () => go(1), PageDown: () => go(1), ArrowDown: () => go(1),
+    ArrowLeft: () => go(-1), PageUp: () => go(-1), ArrowUp: () => go(-1), Backspace: () => go(-1),
+    "1": () => setLayout("bubble"), "2": () => setLayout("slide"), "3": () => setLayout("cam"),
+    f: () => $("flip").click(), r: toggleRecord,
+  }[k.length === 1 ? k.toLowerCase() : k]
+  if (act) { e.preventDefault(); act() }
+})
+
+window.addEventListener("beforeunload", (e) => { if (rec || (take && take.sent < take.chunks.length)) e.preventDefault() })   // on the website nothing is sent, so this always asks once a take exists
+
+// Decks: decks.json lists them ([{id, title}]); each is a folder with script.json and clips/S01.mp4 (+ .json face track) ...
+;(async () => {
+  try {
+    const want = new URLSearchParams(location.search).get("deck") || hash.get("deck")
+    for (const d of await (await fetch("decks.json" + q)).json()) $("deck").add(new Option(d.title, d.id, false, d.id === want))
+  } catch { $("start").querySelector("p").textContent = "Could not load the list of decks." }
+})()
+
+$("go").onclick = async () => {
+  try {
+    deck = $("deck").value
+    slides = await (await fetch(deck + "/script.json" + q)).json()
+    mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false })
+    await startCamera()
+  } catch (e) {
+    say("could not start: " + e.message)
+    $("start").querySelector("p").textContent = "Could not start: " + e.message + ". The camera only works over https, and the page needs camera and microphone permission."
+    return
+  }
+  $("start").hidden = true
+  try { await navigator.wakeLock?.request("screen") } catch { /* the screen may dim */ }
+  try { await document.documentElement.requestFullscreen(); await screen.orientation?.lock?.("landscape") } catch { /* stays as it is */ }
+  let first = 0
+  try { if (pc !== null) first = (await (await fetch(pc + "/state" + pcq)).json()).slide || 0 } catch { say("PC not reachable: the glasses will not follow") }
+  showSlide(first)
+  draw()
+  pollState()
+}
+</script>
+</body>
+</html>
