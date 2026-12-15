@@ -55,7 +55,7 @@ const $ = (id) => document.getElementById(id)
 const cv = $("out"), cx = cv.getContext("2d")
 const W = cv.width, H = cv.height
 let deck = "", slides = [], slide = 0, changed = 0, layout = "bubble", facing = "user"
-let shown = document.createElement("video"), loading = null   // the clip on screen, and the next one until it has a frame
+let shown = document.createElement("video"), loading = null, fading = null, fadeAt = 0   // fading: the slide before, faded out over the new one   // the clip on screen, and the next one until it has a frame
 const cam = document.createElement("video")
 let camStream = null, mic = null
 for (const v of [shown, cam]) { v.muted = true; v.playsInline = true }
@@ -68,7 +68,7 @@ function clipFor(i) {
   const name = deck + "/clips/S" + String(i + 1).padStart(2, "0")
   v.src = name + ".mp4" + q
   fetch(name + ".json" + q).then((r) => r.json()).then((t) => { v.track = t }).catch(() => {})   // no track: no face on that slide
-  v.addEventListener("loadeddata", () => { if (loading === v) { shown.pause(); shown = v; loading = null } }, { once: true })
+  v.addEventListener("loadeddata", () => { if (loading === v) { shown.pause(); fading = shown; fadeAt = performance.now(); shown = v; loading = null } }, { once: true })
   v.addEventListener("error", () => { if (loading === v) { loading = null; say("slide " + (i + 1) + " did not load: run ./render") } }, { once: true })
   v.play().catch(() => {})
   return v
@@ -123,6 +123,8 @@ function draw() {
   if (layout === "cam") cover(cam, 0, 0, W, H, mirror)
   else {
     if (shown.readyState >= 2) cx.drawImage(shown, 0, 0, W, H)
+    const fade = 1 - (performance.now() - fadeAt) / 450
+    if (fading && fade > 0 && fading.readyState >= 2) { cx.globalAlpha = fade; cx.drawImage(fading, 0, 0, W, H); cx.globalAlpha = 1 }
     const fr = shown.track && shown.track.frames
     if (layout === "bubble" && cam.videoWidth && fr) {   // the face hexagon the clip's track says is up now (slides.py track())
       const f = fr[Math.min(fr.length - 1, Math.round(shown.currentTime * shown.track.fps))]
