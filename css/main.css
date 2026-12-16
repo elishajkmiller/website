@@ -640,3 +640,19 @@ a.proj:hover { border-color: var(--red); transform: translateY(-2px); }
   .crow { flex-direction: column; align-items: stretch; padding: 12px; }
   .crow .btn { justify-content: center; }
 }
+
+/* HEXORBS at the bottom of the home page (studio/orbs-home.js) */
+.orbs { margin-top: 64px; }
+.orbs-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.orbs-head h2 { font-family: 'Source Serif 4', serif; font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+.orbs-head a { color: var(--muted); font-size: 14px; }
+.orbs-head a:hover { color: var(--red-soft); }
+.orbs-note { color: var(--muted); font-size: 15px; max-width: 640px; margin-bottom: 18px; }
+.orbs-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 340px; }
+.orbs-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: pan-y; }
+.orb-tag { position: absolute; transform: translate(-50%, 0); text-align: center; pointer-events: none; white-space: nowrap; }
+.orb-tag b { display: block; font-weight: 500; font-size: 15px; }
+.orb-tag span { color: var(--muted); font-size: 12px; font-family: ui-monospace, monospace; }
+.orb-tag.hot b { color: var(--red); }
+.orbs-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+@media (max-width: 640px) { .orbs-stage { aspect-ratio: 3 / 4; } }
