@@ -97,7 +97,7 @@ export function layout(data) {
   return { layers, cell, dir, nb };
 }
 
-const WHITE = new THREE.Color('#ffffff'), SIDE = new THREE.Color('#8a8a8a');
+const WHITE = new THREE.Color('#ffffff'), SIDE = new THREE.Color('#8a8a8a'), HOLE = new THREE.Color('#050505');
 const RED = new THREE.Color('#ff1a1a');
 
 const PIPE_VERT = `
@@ -163,7 +163,7 @@ export class Orb {
     const { data, lay } = this;
     lay.layers.forEach((L, li) => {
       const pos = [], col = [], triItem = [], range = new Map(), lid = [];
-      const tri = (p, q, r, c, item) => { pos.push(...p.toArray(), ...q.toArray(), ...r.toArray()); for (let k = 0; k < 3; k++) { col.push(c.r, c.g, c.b); lid.push(c !== SIDE); } triItem.push(item); };
+      const tri = (p, q, r, c, item) => { pos.push(...p.toArray(), ...q.toArray(), ...r.toArray()); for (let k = 0; k < 3; k++) { col.push(c.r, c.g, c.b); lid.push(c !== SIDE && c !== HOLE); } triItem.push(item); };
       data.items.forEach((it, i) => {
         if (it[0] !== li) return;
         const start = pos.length / 3;
@@ -177,9 +177,11 @@ export class Orb {
         for (let j = 0; j < k; j++) {
           const j2 = (j + 1) % k;
           tri(lo[j], lo[j2], hi[j2], SIDE, i); tri(lo[j], hi[j2], hi[j], SIDE, i);
-          if (this.holed.has(i)) {   // a hexagon ring on top
-            const inA = hi[j].clone().lerp(mid, 0.5), inB = hi[j2].clone().lerp(mid, 0.5);
-            tri(hi[j], hi[j2], inB, top, i); tri(hi[j], inB, inA, top, i);   // the hole is left open: only wires go through
+          if (this.holed.has(i)) {   // a hexagon ring on top with a dark hole down the middle
+            const inA = hi[j].clone().lerp(mid, 0.55), inB = hi[j2].clone().lerp(mid, 0.55);
+            const dA = inA.clone().setLength(L.radius), dB = inB.clone().setLength(L.radius);
+            tri(hi[j], hi[j2], inB, top, i); tri(hi[j], inB, inA, top, i);
+            tri(inA, inB, dB, HOLE, i); tri(inA, dB, dA, HOLE, i);
           } else tri(mid, hi[j], hi[j2], top, i);
         }
         range.set(i, [start, pos.length / 3]);
@@ -279,7 +281,7 @@ export class Orb {
       const A = this.tileTop(a), B = this.tileTop(b);
       const curve = new THREE.CatmullRomCurve3(route(A.dir, A.r, B.dir, B.r, 16));
       const mat = k === 1 ? wire : b === i ? callIn : callOut;
-      this.sel.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 32, k === 1 ? 0.0018 : 0.0028, 5, false), mat));
+      this.sel.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 32, k === 1 ? 0.0035 : 0.006, 6, false), mat));
     }
     this.group.add(this.sel);
   }
@@ -324,7 +326,7 @@ export async function loadOrb(repo) {
 }
 
 // Drag to spin (with a little coast), wheel or pinch to zoom. Calls onTap(x, y) for a press that did not move.
-export function spinControls(el, target, camera, { onTap, minZ = 0.5, maxZ = 16 } = {}) {
+export function spinControls(el, target, camera, { onTap, minZ = 1.6, maxZ = 7 } = {}) {
   const ptrs = new Map();
   let vx = 0, vy = 0, moved = 0, pinch = 0;
   const q = new THREE.Quaternion();

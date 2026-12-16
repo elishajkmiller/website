@@ -1,5 +1,5 @@
 // The home page's hexorbs: every repo planet on one canvas, slowly turning. Tap one to present it.
-import { THREE, Orb, loadOrb } from '/studio/orb.js?v=2';
+import { THREE, Orb, loadOrb } from '/studio/orb.js';
 
 const stage = document.getElementById('orbs');
 const canvas = document.getElementById('orbs-c');
