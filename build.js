@@ -275,10 +275,10 @@ function projectsIndex(projects, posts) {
 
   return shell({
     title: 'Work / Elisha JK Miller',
-    desc: 'Websites built and looked after by Elisha JK Miller.',
+    desc: 'Websites designed and looked after by Elisha JK Miller.',
     cls: '',
     body: `  <h1 class="page-title">Work</h1>
-  <p class="page-desc">Websites I look after.</p>
+  <p class="page-desc">Websites I design and look after.</p>
 
 ${items}`,
   });

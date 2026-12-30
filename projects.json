@@ -28,5 +28,19 @@
     "go": "Visit pow417.com",
     "img": "/img/pow417.jpg",
     "repo": "elishajkmiller/pow417"
+  },
+  {
+    "slug": "art-outside-the-box",
+    "title": "Art: Outside the Box",
+    "tagline": "Downtown Joplin Alliance",
+    "desc": "I designed this page for the downtown art project. Each piece has its corner, its artist's bio and links to more of their work.",
+    "status": "live",
+    "cats": [
+      "website",
+      "art"
+    ],
+    "url": "https://www.downtownjoplin.com/art-outside-the-box/",
+    "go": "See Art: Outside the Box",
+    "img": "/img/art-outside-the-box.jpg"
   }
 ]
