@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { status, joplin } from './hours.js';
+const t = (day, h, m = 0) => status({ day, min: h * 60 + m }).text;
+assert.equal(t(3, 6, 59), 'Closed now, opens today at 7 AM');
+assert.equal(t(3, 7), 'Open now until 2 PM');
+assert.equal(t(3, 14), 'Closed now, opens today at 5 PM');
+assert.equal(t(5, 21), 'Closed now, opens tomorrow at 9 AM');
+assert.equal(t(0, 14), 'Closed now, opens Wednesday at 7 AM');
+assert.equal(t(2, 12), 'Closed now, opens tomorrow at 7 AM');
+assert.deepEqual(joplin(new Date('2026-12-31T05:30:00Z')), { day: 3, min: 23 * 60 + 30 });
+assert.deepEqual(joplin(new Date('2026-07-01T06:05:00Z')), { day: 3, min: 65 });
+console.log('hours ok');
