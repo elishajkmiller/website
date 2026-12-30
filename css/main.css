@@ -494,6 +494,31 @@ a.proj:hover { border-color: var(--red); transform: translateY(-2px); }
 
 .proj-go i { color: var(--red); }
 
+/* Work page: each site sits in a hexagon (img/hexagon-frame.svg draws the thin outlines) */
+.hexwork { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 64px; align-items: center; margin-top: 56px; }
+.hexwork:nth-of-type(even) { grid-template-columns: minmax(0, 1fr) 420px; }
+.hexwork:nth-of-type(even) .hexframe { order: 2; }
+.hexframe { display: block; position: relative; width: 100%; max-width: 420px; aspect-ratio: 420 / 460; background: url('/img/hexagon-frame.svg') center / contain no-repeat; }
+
+.hexframe img {
+  position: absolute;
+  left: 9.8%;
+  top: 7.9%;
+  width: 80.4%;
+  height: 84.8%;
+  object-fit: cover;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.hexwork h2 { font-family: 'Source Serif 4', serif; font-size: clamp(32px, 5vw, 46px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 10px; }
+.hexwork p { font-size: 18px; margin-bottom: 12px; max-width: 440px; }
+.hexwork p a { color: var(--red); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .hexwork, .hexwork:nth-of-type(even) { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .hexwork:nth-of-type(even) .hexframe { order: 0; }
+}
+
 /* CATEGORY FILTERS */
 .cat-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.25rem; }
 

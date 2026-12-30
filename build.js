@@ -229,17 +229,18 @@ ${marked.parse(post.content)}    </div>
 
 function projectsIndex(projects, posts) {
   const count = (slug) => posts.filter((p) => p.project === slug).length;
-  const cards = projects.map((p) => {
+  const items = projects.map((p) => {
     const n = count(p.slug);
-    const note = n ? `${n} ${n === 1 ? 'post' : 'posts'}` : 'Details';
-    return `    <a class="proj" href="/projects/${p.slug}/">
-      ${p.img ? `<img class="proj-shot" src="${esc(p.img)}" alt="The ${esc(p.title)} homepage" width="1280" height="800">` : ''}
-      <div class="proj-top"><div class="proj-cats">${chips(p)}</div>${statusPill(p)}</div>
-      <div class="proj-title">${esc(p.title)}</div>
-      <div class="proj-tag">${esc(p.tagline || '')}</div>
-      <p class="proj-desc">${esc(p.desc || '')}</p>
-      <span class="proj-go">${note}<i class="ti ti-arrow-right" aria-hidden="true"></i></span>
-    </a>`;
+    const posts = n ? `\n        <p><a href="/projects/${p.slug}/">${n} ${n === 1 ? 'post' : 'posts'} about it</a></p>` : '';
+    return `    <article class="hexwork">
+      <a class="hexframe" href="${esc(p.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${esc(p.img)}" alt="" width="1280" height="800"></a>
+      <div>
+        <h2>${esc(p.title)}</h2>
+        <p class="proj-tag">${esc(p.tagline || '')}</p>
+        <p>${esc(p.desc || '')}</p>
+        <p><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.go || 'Visit')}</a></p>${posts}
+      </div>
+    </article>`;
   }).join('\n');
 
   return shell({
@@ -249,11 +250,7 @@ function projectsIndex(projects, posts) {
     body: `  <h1 class="page-title">Work</h1>
   <p class="page-desc">Websites I look after.</p>
 
-  <div class="divider"></div>
-
-  <div class="proj-grid two">
-${cards}
-  </div>`,
+${items}`,
   });
 }
 
