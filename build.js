@@ -6,7 +6,7 @@
 // Front matter: title, date (required), description, categories, project (a slug from projects.json;
 // posts pulled from a project's repo belong to that project automatically).
 //
-// Writes: blog/index.html, blog/posts/<slug>.html, projects/index.html, projects/<slug>/index.html, blog/rss.xml.
+// Writes: the honeycomb in index.html, blog/index.html, blog/posts/<slug>.html, projects/index.html, projects/<slug>/index.html, blog/rss.xml.
 
 const fs = require('fs');
 const path = require('path');
@@ -227,6 +227,34 @@ ${marked.parse(post.content)}    </div>
   });
 }
 
+// The home page honeycomb. Each project fills a cell; the rest stay thin outlines.
+// shortcut: 7 cells, add rows here once there are more than 7 projects.
+const COMB = [[230, 215], [380, 215], [155, 85], [305, 85], [80, 215], [155, 345], [305, 345]];
+
+const hexPath = (x, y, r) => 'M' + [0, 1, 2, 3, 4, 5].map((k) =>
+  `${(x + r * Math.sin(k * Math.PI / 3)).toFixed(1)} ${(y - r * Math.cos(k * Math.PI / 3)).toFixed(1)}`).join('L') + 'Z';
+
+function comb(projects) {
+  const cells = COMB.map(([x, y], i) => {
+    const p = projects[i];
+    if (!p) return `<path stroke="#cfc4b6" d="${hexPath(x, y, 82)}"/>`;
+    return `<a href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="${esc(p.title)}"><clipPath id="cell${i}"><path d="${hexPath(x, y, 74)}"/></clipPath>` +
+      `<image href="${esc(p.img)}" x="${x - 65}" y="${y - 74}" width="130" height="148" preserveAspectRatio="xMidYMid slice" clip-path="url(#cell${i})"/>` +
+      `<path stroke="#c53030" d="${hexPath(x, y, 82)}"/></a>`;
+  });
+  const names = projects.map((p) => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>`).join(', ');
+  return `      <svg viewBox="0 0 460 430" fill="none" role="group" aria-label="Connected sites">
+        ${cells.join('\n        ')}
+      </svg>
+      <p>Connected so far: ${names}</p>`;
+}
+
+function homePage(html, projects) {
+  const re = /(<!-- comb:[^\n]*-->\n)[\s\S]*?(<!-- \/comb -->)/;
+  if (!re.test(html)) throw new Error('index.html: comb markers are missing');
+  return html.replace(re, (_, open, close) => `${open}${comb(projects)}\n${close}`);
+}
+
 function projectsIndex(projects, posts) {
   const count = (slug) => posts.filter((p) => p.project === slug).length;
   const items = projects.map((p) => {
@@ -361,6 +389,8 @@ async function main() {
       console.log(`  built  blog/posts/${post.slug}.html`);
     }
   }
+  const home = path.join(ROOT, 'index.html');
+  write(home, homePage(fs.readFileSync(home, 'utf8'), projects));
   write(path.join(PROJECTS_OUT, 'index.html'), projectsIndex(projects, posts));
   write(path.join(ROOT, 'blog', 'index.html'), writingIndex(posts, byProject));
   for (const p of projects) {
