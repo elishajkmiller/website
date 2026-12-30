@@ -411,7 +411,6 @@ a { color: inherit; text-decoration: none; }
 }
 
 .offer-price { font-family: 'Source Serif 4', serif; font-size: clamp(28px, 5vw, 42px); color: var(--red); margin: 10px 0 18px; line-height: 1.15; }
-.offer-lede { font-size: 20px; line-height: 1.55; max-width: 560px; }
 .offer-go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .offer-go .btn { font-size: 17px; padding: 13px 22px; }
 
