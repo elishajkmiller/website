@@ -227,18 +227,20 @@ ${marked.parse(post.content)}    </div>
   });
 }
 
-// The home page honeycomb. Each project fills a cell; the rest stay thin outlines.
-// shortcut: 7 cells, add rows here once there are more than 7 projects.
-const COMB = [[230, 215], [380, 215], [155, 85], [305, 85], [80, 215], [155, 345], [305, 345]];
+// The home page honeycomb. The photo has the top left cell, each project fills another, and the
+// rest stay thin outlines.
+// shortcut: room for 6 projects, add rows here once there are more.
+const PHOTO = { title: 'About Elisha JK Miller', url: '/about', img: '/img/elisha.jpg' };
+const COMB = [[155, 85], [230, 215], [380, 215], [305, 85], [80, 215], [155, 345], [305, 345]];
 
 const hexPath = (x, y, r) => 'M' + [0, 1, 2, 3, 4, 5].map((k) =>
   `${(x + r * Math.sin(k * Math.PI / 3)).toFixed(1)} ${(y - r * Math.cos(k * Math.PI / 3)).toFixed(1)}`).join('L') + 'Z';
 
 function comb(projects) {
   const cells = COMB.map(([x, y], i) => {
-    const p = projects[i];
+    const p = [PHOTO, ...projects][i];
     if (!p) return `<path stroke="#cfc4b6" d="${hexPath(x, y, 82)}"/>`;
-    return `<a href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="${esc(p.title)}"><clipPath id="cell${i}"><path d="${hexPath(x, y, 74)}"/></clipPath>` +
+    return `<a href="${esc(p.url)}"${p === PHOTO ? '' : ' target="_blank" rel="noopener"'} aria-label="${esc(p.title)}"><clipPath id="cell${i}"><path d="${hexPath(x, y, 74)}"/></clipPath>` +
       `<image href="${esc(p.img)}" x="${x - 65}" y="${y - 74}" width="130" height="148" preserveAspectRatio="xMidYMid slice" clip-path="url(#cell${i})"/>` +
       `<path stroke="#c53030" d="${hexPath(x, y, 82)}"/></a>`;
   });

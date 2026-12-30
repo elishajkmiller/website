@@ -28,7 +28,6 @@
     top.innerHTML =
       '<div class="topbar-in">' +
         '<a href="/" class="brand">' +
-          '<img src="https://github.com/elishajkmiller.png" alt="" width="32" height="32">' +
           '<span>Elisha JK Miller</span>' +
         '</a>' +
         '<nav class="tabs" aria-label="Main">' + tabs + '</nav>' +

@@ -91,14 +91,6 @@ a { color: inherit; text-decoration: none; }
   letter-spacing: -0.01em;
 }
 
-.brand img {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid var(--border2);
-  display: block;
-}
-
 .tabs {
   display: flex;
   align-self: stretch;
@@ -738,7 +730,6 @@ a.proj:hover { border-color: var(--red); transform: translateY(-2px); }
   .me { gap: 20px; }
   .me img { width: 120px; height: 120px; }
   .topbar-in { padding: 0 14px; gap: 10px; }
-  .brand span { display: none; }
   .tabs { margin-left: 0; flex: 1; justify-content: flex-end; }
   .tab { padding: 0 10px; }
   .main { padding: 32px 18px 56px; }
@@ -748,6 +739,9 @@ a.proj:hover { border-color: var(--red); transform: translateY(-2px); }
   .crow { flex-direction: column; align-items: stretch; padding: 12px; }
   .crow .btn { justify-content: center; }
 }
+
+/* The Home tab does the same job when there is no room for the name */
+@media (max-width: 460px) { .brand { display: none; } }
 
 /* HEXORBS at the bottom of the home page (studio/orbs-home.js) */
 .orbs { margin-top: 64px; }
