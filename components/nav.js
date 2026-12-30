@@ -5,10 +5,10 @@
   var path = window.location.pathname;
 
   var TABS = [
-    ['/', 'Card', ['/']],
-    ['/projects/', 'Projects', ['/projects', '/blog']],
+    ['/', 'Home', ['/']],
+    ['/projects/', 'Work', ['/projects']],
     ['/about', 'About', ['/about']],
-    ['/data-policy/', 'Data policy', ['/data-policy']]
+    ['/card/', 'Card', ['/card']]
   ];
 
   function isActive(t) {
@@ -44,6 +44,8 @@
           '<div class="foot-links">' +
             '<a href="https://github.com/elishajkmiller" target="_blank" rel="noopener"><i class="ti ti-brand-github" aria-hidden="true"></i>GitHub</a>' +
             '<a href="mailto:elishajkmiller@proton.me"><i class="ti ti-mail" aria-hidden="true"></i>Email</a>' +
+            '<a href="/blog/"><i class="ti ti-pencil" aria-hidden="true"></i>Writing</a>' +
+            '<a href="/data-policy/"><i class="ti ti-lock" aria-hidden="true"></i>Data policy</a>' +
             '<a href="/blog/rss.xml"><i class="ti ti-rss" aria-hidden="true"></i>RSS</a>' +
           '</div>' +
           '<div class="foot-note">Joplin, MO &middot; no trackers &middot; no ads</div>' +

@@ -2,7 +2,7 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Elisha JK Miller</title>
-    <link>https://elishajkmiller.com/projects/</link>
+    <link>https://elishajkmiller.com/blog/</link>
     <description>Thinking out loud on open source, civic tech, and building things that matter.</description>
     <language>en-us</language>
     <atom:link href="https://elishajkmiller.com/blog/rss.xml" rel="self" type="application/rss+xml"/>

@@ -6,7 +6,7 @@
 // Front matter: title, date (required), description, categories, project (a slug from projects.json;
 // posts pulled from a project's repo belong to that project automatically).
 //
-// Writes: blog/posts/<slug>.html, projects/index.html, projects/<slug>/index.html, blog/rss.xml.
+// Writes: blog/index.html, blog/posts/<slug>.html, projects/index.html, projects/<slug>/index.html, blog/rss.xml.
 
 const fs = require('fs');
 const path = require('path');
@@ -68,7 +68,7 @@ function write(file, text) {
 
 function shell({ title, desc, body, cls = 'read', scripts = '' }) {
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -221,18 +221,19 @@ function postPage(post, byProject) {
 ${marked.parse(post.content)}    </div>
 
     <div class="post-footer">
-      <a href="/projects/#writing" class="back-link">← all writing</a>
+      <a href="/blog/" class="back-link">← all writing</a>
       <a href="/blog/rss.xml" class="rss-pill"><span class="rss-dot"></span>RSS</a>
     </div>`,
   });
 }
 
-function projectsIndex(projects, posts, byProject) {
+function projectsIndex(projects, posts) {
   const count = (slug) => posts.filter((p) => p.project === slug).length;
   const cards = projects.map((p) => {
     const n = count(p.slug);
     const note = n ? `${n} ${n === 1 ? 'post' : 'posts'}` : 'Details';
     return `    <a class="proj" href="/projects/${p.slug}/">
+      ${p.img ? `<img class="proj-shot" src="${esc(p.img)}" alt="The ${esc(p.title)} homepage" width="1280" height="800">` : ''}
       <div class="proj-top"><div class="proj-cats">${chips(p)}</div>${statusPill(p)}</div>
       <div class="proj-title">${esc(p.title)}</div>
       <div class="proj-tag">${esc(p.tagline || '')}</div>
@@ -241,24 +242,34 @@ function projectsIndex(projects, posts, byProject) {
     </a>`;
   }).join('\n');
 
+  return shell({
+    title: 'Work / Elisha JK Miller',
+    desc: 'Websites built and looked after by Elisha JK Miller.',
+    cls: '',
+    body: `  <h1 class="page-title">Work</h1>
+  <p class="page-desc">Websites I look after.</p>
+
+  <div class="divider"></div>
+
+  <div class="proj-grid two">
+${cards}
+  </div>`,
+  });
+}
+
+function writingIndex(posts, byProject) {
   const list = posts.length
     ? `${catFilters(posts)}\n${posts.map((p) => postItem(p, byProject)).join('\n')}`
     : emptyBlock('Nothing yet.', 'Subscribe to the RSS feed to get notified when something drops.');
 
   return shell({
-    title: 'Projects / Elisha JK Miller',
-    desc: 'Open source software, hardware and firmware, and community projects by Elisha JK Miller, with the writing about them.',
+    title: 'Writing / Elisha JK Miller',
+    desc: 'Notes on hardware, security and open source by Elisha JK Miller.',
     cls: '',
-    body: `  <div class="page-title">Projects</div>
-  <p class="page-desc">Software, hardware and community work, and what I write about it. Most of it is open source.</p>
+    body: `  <h1 class="page-title">Writing <a href="/blog/rss.xml" class="rss-pill"><span class="rss-dot"></span>RSS</a></h1>
 
   <div class="divider"></div>
 
-  <div class="proj-grid">
-${cards}
-  </div>
-
-  <div class="section-head" id="writing">Writing <a href="/blog/rss.xml" class="rss-pill"><span class="rss-dot"></span>RSS</a></div>
 ${list}`,
     scripts: '<script src="/js/filter.js"></script>\n',
   });
@@ -276,7 +287,7 @@ function projectPage(project, posts, byProject) {
     title: `${project.title} / Elisha JK Miller`,
     desc: project.tagline || project.desc || '',
     cls: 'mid',
-    body: `    <a href="/projects/" class="back-link">← all projects</a>
+    body: `    <a href="/projects/" class="back-link">← all work</a>
     <div class="page-title proj-page-title">${esc(project.title)}</div>
     <p class="page-desc">${esc(project.tagline || '')}</p>
     <div class="proj-meta">${chips(project)}${statusPill(project)}</div>
@@ -308,7 +319,7 @@ function rss(posts) {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Elisha JK Miller</title>
-    <link>${SITE}/projects/</link>
+    <link>${SITE}/blog/</link>
     <description>Thinking out loud on open source, civic tech, and building things that matter.</description>
     <language>en-us</language>
     <atom:link href="${SITE}/blog/rss.xml" rel="self" type="application/rss+xml"/>
@@ -353,7 +364,8 @@ async function main() {
       console.log(`  built  blog/posts/${post.slug}.html`);
     }
   }
-  write(path.join(PROJECTS_OUT, 'index.html'), projectsIndex(projects, posts, byProject));
+  write(path.join(PROJECTS_OUT, 'index.html'), projectsIndex(projects, posts));
+  write(path.join(ROOT, 'blog', 'index.html'), writingIndex(posts, byProject));
   for (const p of projects) {
     write(path.join(PROJECTS_OUT, p.slug, 'index.html'), projectPage(p, posts, byProject));
   }
