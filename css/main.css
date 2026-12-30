@@ -395,7 +395,12 @@ a { color: inherit; text-decoration: none; }
 .help li::marker { color: var(--red); }
 .help strong { color: var(--fg); font-weight: 600; }
 
-.offer { padding: 32px 0 8px; max-width: 760px; }
+.offer { padding: 32px 0 8px; }
+
+@media (min-width: 1080px) {
+  .offer { background: url('/img/hexagons.svg') right center / 420px auto no-repeat; }
+  .offer h1 { max-width: 580px; }
+}
 
 .offer h1 {
   font-family: 'Source Serif 4', serif;
@@ -425,9 +430,18 @@ a { color: inherit; text-decoration: none; }
 .home-sec p a { color: var(--red); text-decoration: underline; text-underline-offset: 3px; }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
 .ticks { list-style: none; font-size: 17px; }
-.ticks li { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.ticks li {
+  padding: 10px 0 10px 30px;
+  border-bottom: 1px solid var(--border);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 20' fill='none' stroke='%23c53030'%3E%3Cpath d='M9 1l7.8 4.5v9L9 19l-7.8-4.5v-9z'/%3E%3C/svg%3E") 0 15px / 16px 18px no-repeat;
+}
 .me { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 36px; align-items: center; }
-.me img { width: 180px; height: 180px; border-radius: 50%; display: block; }
+.me img {
+  width: 180px;
+  height: 180px;
+  display: block;
+  clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
+}
 
 /* PROJECTS */
 .proj-grid {
