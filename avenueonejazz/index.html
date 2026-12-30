@@ -10,7 +10,7 @@
 <link rel="icon" href="img/mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@600..900&family=Figtree:wght@400..700&family=Yellowtail&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Libre+Franklin:wght@400..700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -21,149 +21,92 @@
     <a href="#menu">Menu</a>
     <a href="#hours">Hours</a>
     <a href="#catering">Catering</a>
-    <a href="tel:+14173826233">(417) 382-6233</a>
+    <a class="right" href="https://www.doordash.com/store/avenue-one---612-s-main-st-joplin-52910166/124505747/?pickup=true" aria-label="Order on DoorDash">Order<span> on DoorDash</span></a>
   </nav>
-
-  <div class="stage">
-    <svg class="staff" aria-hidden="true" viewBox="0 0 1200 300" preserveAspectRatio="none">
-      <defs><path id="wave" d="M0 100 Q150 20 300 100 T600 100 T900 100 T1200 100 T1500 100 T1800 100"/></defs>
-      <g><use href="#wave"/><use href="#wave" y="22"/><use href="#wave" y="44"/><use href="#wave" y="66"/><use href="#wave" y="88"/></g>
-    </svg>
-    <button class="record" type="button" aria-label="Pause the record">
-      <span class="spin"><img src="img/avenue-one-logo.webp" width="600" height="595" alt=""></span>
-      <span class="shine"></span>
-    </button>
-    <svg class="arm" aria-hidden="true" viewBox="0 0 120 400">
-      <path d="M46 46 L46 270 L78 338" fill="none" stroke="#b9ab97" stroke-width="7" stroke-linejoin="round"/>
-      <path d="M66 326 L88 316 L104 354 L82 364 Z" fill="#e0aa42"/>
-      <rect x="36" y="4" width="20" height="30" fill="#8d8172"/>
-      <circle cx="46" cy="50" r="24" fill="#3a2e25" stroke="#b9ab97" stroke-width="4"/>
-    </svg>
-    <div class="player" aria-hidden="true">
-      <img src="img/player.webp" width="776" height="824" alt="">
-      <svg class="note n1" viewBox="0 0 30 48"><use href="#note"/></svg>
-      <svg class="note n2" viewBox="0 0 48 48"><use href="#pair"/></svg>
-      <svg class="note n3" viewBox="0 0 30 48"><use href="#note"/></svg>
-      <svg class="note n4" viewBox="0 0 48 48"><use href="#pair"/></svg>
-    </div>
-    <svg hidden><defs>
-      <g id="note"><ellipse cx="9" cy="40" rx="8.5" ry="6" transform="rotate(-20 9 40)"/><path d="M14 40V3h3c1 9 11 10 10 22-2-7-6-8-10-9v24z"/></g>
-      <g id="pair"><ellipse cx="9" cy="41" rx="8" ry="5.6" transform="rotate(-20 9 41)"/><ellipse cx="36" cy="36" rx="8" ry="5.6" transform="rotate(-20 36 36)"/><path d="M14 41V9l30-6v33h-3V12l-24 5v24z"/></g>
-    </defs></svg>
+  <button class="record" type="button" aria-label="Pause the record">
+    <img src="img/record.webp" width="1400" height="1400" alt="">
+    <span class="spin"><img class="dust" src="img/dust.webp" width="1400" height="1400" alt=""><img class="label" src="img/avenue-one-logo.webp" width="600" height="595" alt=""></span>
+  </button>
+  <div class="arm" aria-hidden="true"></div>
+  <div class="player" aria-hidden="true"></div>
+  <div class="words">
+    <h1>Breakfast Lunch Dinner <span>&amp;&nbsp;Jazz</span></h1>
+    <p><a href="https://www.google.com/maps/search/?api=1&amp;query=Avenue+One+612+S+Main+St+Joplin+MO">612 S Main St, Joplin</a><br><span id="status">Open Wednesday to Sunday</span></p>
   </div>
-
-  <h1>Breakfast, lunch and dinner, all with a side of <em>jazz.</em></h1>
-  <p class="lede">New Orleans plates and smooth jazz at 612 S Main St in downtown Joplin.</p>
-  <p id="status">Open Wednesday to Sunday</p>
-  <p class="acts">
-    <a class="btn" href="https://www.doordash.com/store/avenue-one---612-s-main-st-joplin-52910166/124505747/?pickup=true">Order on DoorDash</a>
-    <a class="btn line" href="#menu">See the menu</a>
-  </p>
 </header>
 
 <main id="main">
-  <section class="plates" aria-labelledby="plates-h">
-    <div class="intro">
-      <h2 id="plates-h">Plates worth getting up early for</h2>
-      <p>Today's specials and the buffet lineup go up on Facebook every morning. <a href="https://www.facebook.com/profile.php?id=61592631320831">See today's specials</a></p>
-    </div>
-    <figure><img src="img/french-toast.webp" width="1000" height="667" loading="lazy" alt="French toast under powdered sugar"><figcaption><b>French toast</b> Caramelized and dusted with powdered sugar</figcaption></figure>
-    <figure><img src="img/buffet.webp" width="1000" height="667" loading="lazy" alt="Buffet trays of sausage, potatoes and bacon"><figcaption><b>The breakfast spread</b> Bacon, sausage, potatoes and muffins</figcaption></figure>
-    <figure><img src="img/ribs.webp" width="800" height="800" loading="lazy" alt="Ribs with potato salad on a dark plate"><figcaption><b>Rib dinner</b> With potato salad and jambalaya</figcaption></figure>
-    <figure><img src="img/chicken-gravy.webp" width="800" height="800" loading="lazy" alt="Smothered chicken with gravy and corn on the cob"><figcaption><b>Smothered chicken</b> Mashed potatoes, gravy and corn on the cob</figcaption></figure>
-    <figure><img src="img/shrimp-grits.webp" width="800" height="800" loading="lazy" alt="Blackened shrimp on a pan of creamy grits"><figcaption><b>Shrimp &amp; grits</b> Blackened shrimp over creamy grits</figcaption></figure>
+  <section class="plates" aria-label="From the kitchen">
+    <figure><img src="img/ribs.webp" width="750" height="1000" alt="Ribs with potato salad on a dark plate"><figcaption>Ribs, potato salad, jambalaya</figcaption></figure>
+    <figure><img src="img/french-toast.webp" width="750" height="1000" alt="French toast under powdered sugar"><figcaption>French toast</figcaption></figure>
+    <figure><img src="img/shrimp-grits.webp" width="750" height="1000" alt="Blackened shrimp on a pan of creamy grits"><figcaption>Blackened shrimp and grits</figcaption></figure>
+    <figure><img src="img/chicken-gravy.webp" width="750" height="1000" alt="Smothered chicken with gravy and corn on the cob"><figcaption>Smothered chicken, corn, mashed potatoes</figcaption></figure>
+    <figure><img src="img/buffet.webp" width="750" height="1000" alt="Buffet trays of sausage, potatoes and bacon"><figcaption>The breakfast buffet</figcaption></figure>
   </section>
+
+  <p class="today">New Orleans plates and smooth jazz. Today's specials and the buffet lineup go up on Facebook every morning. <a href="https://www.facebook.com/profile.php?id=61592631320831">See today's specials</a></p>
 
   <section class="menu" id="menu" aria-labelledby="menu-h">
-    <h2 id="menu-h">Menu</h2>
-    <div class="buffets">
-      <h3>Buffet &amp; brunch</h3>
+    <div class="side">
+      <h2 id="menu-h">Menu</h2>
+      <p>DoorDash is usually on in the evenings. <a href="https://www.doordash.com/store/avenue-one---612-s-main-st-joplin-52910166/124505747/?pickup=true">Order there</a>, or call <a href="tel:+14173826233">(417) 382-6233</a>.</p>
+    </div>
+    <div class="card">
+      <h3>Buffet</h3>
       <dl>
-        <div><dt>Breakfast buffet <small>7 to 11 AM</small></dt><dd>$12.95</dd></div>
-        <div><dt>Lunch buffet <small>11 AM to 2 PM</small></dt><dd>$18.95</dd></div>
-        <div><dt>Weekend brunch <small>Sat and Sun, 9 AM to 2 PM</small></dt><dd>$21.95</dd></div>
+        <div><dt>Breakfast <small>7 to 11 AM</small></dt><dd>12.95</dd></div>
+        <div><dt>Lunch <small>11 AM to 2 PM</small></dt><dd>18.95</dd></div>
+        <div><dt>Weekend brunch <small>Sat and Sun, 9 AM to 2 PM</small></dt><dd>21.95</dd></div>
       </dl>
-      <p>Kids under 5 eat free at the buffet.</p>
-    </div>
-    <div class="lists">
-      <div>
-        <h3>Po'boys &amp; sandwiches</h3>
-        <dl>
-          <div><dt>Cajun Catfish Po'Boy <small>With garlic fries</small></dt><dd>$17</dd></div>
-          <div><dt>Shrimp Po'Boy <small>With garlic fries</small></dt><dd>$17</dd></div>
-          <div><dt>Ave. One Triple Decker Club <small>With chips</small></dt><dd>$18</dd></div>
-          <div><dt>SeJah BBLT <small>With chips</small></dt><dd>$15</dd></div>
-        </dl>
-      </div>
-      <div>
-        <h3>Plates</h3>
-        <dl>
-          <div><dt>Fried Chicken &amp; Fries</dt><dd>$18</dd></div>
-          <div><dt>Fried Catfish <small>With crayfish etouffee and jambalaya</small></dt><dd>$19</dd></div>
-          <div><dt>Red Beans &amp; Rice <small>With andouille</small></dt><dd>$15</dd></div>
-          <div><dt>Jambalaya <small>With sausage and shrimp</small></dt><dd>$19</dd></div>
-          <div><dt>Chicken &amp; Waffles</dt><dd>$16</dd></div>
-        </dl>
-      </div>
-      <div>
-        <h3>Soup &amp; lunch special</h3>
-        <dl>
-          <div><dt>Gumbo <small>Andouille and chicken</small></dt><dd>$10</dd></div>
-          <div><dt>Bowl of Gumbo &amp; ½ Catfish Po'Boy <small>Lunch special</small></dt><dd>$15</dd></div>
-        </dl>
-        <h3>Drinks</h3>
-        <p>Foxen coffee, sweet tea, unsweet tea and Coca-Cola products.</p>
-      </div>
-    </div>
-    <div class="sweets">
-      <h3>Something sweet</h3>
-      <figure><img src="img/beignets.webp" width="800" height="458" loading="lazy" alt="Three beignets under powdered sugar"><figcaption><b>Beignets</b> $6</figcaption></figure>
-      <figure><img src="img/bread-pudding.webp" width="800" height="458" loading="lazy" alt="Bread pudding with bourbon sauce and whipped cream"><figcaption><b>Bourbon Street Bread Pudding</b> $8</figcaption></figure>
-    </div>
-  </section>
-
-  <section class="dash" aria-labelledby="dash-h">
-    <h2 id="dash-h">Bring New Orleans home for dinner</h2>
-    <div>
-      <p>DoorDash is usually on in the evenings. Not taking orders right now? Check back later, or call <a href="tel:+14173826233">(417) 382-6233</a>.</p>
-      <a class="btn" href="https://www.doordash.com/store/avenue-one---612-s-main-st-joplin-52910166/124505747/?pickup=true">Order on DoorDash</a>
-    </div>
-  </section>
-
-  <section class="notes" aria-label="About Avenue One">
-    <div>
-      <h2>Main Street, morning to night</h2>
-      <p>Avenue One is a breakfast, lunch and dinner spot on South Main in downtown Joplin, built around good food and the feel of an old jazz club. Start at the breakfast buffet, meet a friend for lunch, take your time over weekend brunch, or come in after work for dinner.</p>
-      <p>Smooth jazz plays from the first cup of coffee to the last plate of the night.</p>
-    </div>
-    <div class="coffee">
-      <img src="img/foxen-coffee-logo.webp" width="300" height="300" loading="lazy" alt="Foxen Coffee logo">
-      <h2>Coffee from down the road</h2>
-      <p>Every cup is Foxen Coffee, roasted in small batches by a family in Monett, Missouri since 1988, with beans they can trace to the farm. <a href="https://foxencoffee.co/pages/about-us">Meet Foxen Coffee</a></p>
+      <p>Kids under 5 eat free.</p>
+      <h3>Po'boys &amp; sandwiches</h3>
+      <dl>
+        <div><dt>Cajun catfish po'boy <small>garlic fries</small></dt><dd>17</dd></div>
+        <div><dt>Shrimp po'boy <small>garlic fries</small></dt><dd>17</dd></div>
+        <div><dt>Ave. One triple decker club <small>chips</small></dt><dd>18</dd></div>
+        <div><dt>SeJah BBLT <small>chips</small></dt><dd>15</dd></div>
+      </dl>
+      <h3>Plates</h3>
+      <dl>
+        <div><dt>Fried chicken &amp; fries</dt><dd>18</dd></div>
+        <div><dt>Fried catfish <small>crayfish etouffee, jambalaya</small></dt><dd>19</dd></div>
+        <div><dt>Red beans &amp; rice <small>andouille</small></dt><dd>15</dd></div>
+        <div><dt>Jambalaya <small>sausage, shrimp</small></dt><dd>19</dd></div>
+        <div><dt>Chicken &amp; waffles</dt><dd>16</dd></div>
+      </dl>
+      <h3>Gumbo</h3>
+      <dl>
+        <div><dt>Bowl <small>andouille, chicken</small></dt><dd>10</dd></div>
+        <div><dt>Lunch special <small>bowl and half a catfish po'boy</small></dt><dd>15</dd></div>
+      </dl>
+      <h3>Sweets</h3>
+      <dl>
+        <div><dt>Beignets</dt><dd>6</dd></div>
+        <div><dt>Bourbon Street bread pudding</dt><dd>8</dd></div>
+      </dl>
+      <h3>Drinks</h3>
+      <p>Coffee, sweet tea, unsweet tea, Coca-Cola products. The coffee is <a href="https://foxencoffee.co/pages/about-us">Foxen</a>, roasted by a family in Monett since 1988.</p>
     </div>
   </section>
 
   <section class="hours" id="hours" aria-labelledby="hours-h">
     <h2 id="hours-h">Hours</h2>
     <ul class="week">
-      <li data-day="1"><b>Monday</b><span>Closed</span></li>
-      <li data-day="2"><b>Tuesday</b><span>Closed</span></li>
-      <li data-day="3"><b>Wednesday</b><span>7 AM to 2 PM</span><span>5 to 9 PM</span></li>
-      <li data-day="4"><b>Thursday</b><span>7 AM to 2 PM</span><span>5 to 9 PM</span></li>
-      <li data-day="5"><b>Friday</b><span>7 AM to 2 PM</span><span>5 to 9 PM</span></li>
-      <li data-day="6"><b>Saturday</b><span>9 AM to 2 PM</span><span>5 to 9 PM</span></li>
-      <li data-day="0"><b>Sunday</b><span>9 AM to 2 PM</span></li>
+      <li data-days="3 4 5"><b>Wed, Thu, Fri</b> <span>7 AM to 2 PM</span> <span>5 to 9 PM</span></li>
+      <li data-days="6"><b>Saturday</b> <span>9 AM to 2 PM</span> <span>5 to 9 PM</span></li>
+      <li data-days="0"><b>Sunday</b> <span>9 AM to 2 PM</span></li>
+      <li data-days="1 2"><b>Mon, Tue</b> <span>Closed</span></li>
     </ul>
     <address>
-      <a href="https://www.google.com/maps/search/?api=1&amp;query=Avenue+One+612+S+Main+St+Joplin+MO">612 S Main St<br>Joplin, MO 64801</a>
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=Avenue+One+612+S+Main+St+Joplin+MO">612 S Main St, Joplin, MO 64801</a>
       <a href="tel:+14173826233">(417) 382-6233</a>
       <a href="mailto:avenueonejazz@yahoo.com">avenueonejazz@yahoo.com</a>
     </address>
   </section>
 
   <section class="catering" id="catering" aria-labelledby="cater-h">
-    <div class="intro">
-      <h2 id="cater-h">Let us feed your crowd</h2>
+    <div class="side">
+      <h2 id="cater-h">Catering</h2>
       <p>Tell us your budget and our chef will suggest a menu to fit. Pick it up or have it dropped off.</p>
       <p>This is a request, not a confirmed order. We'll contact you to work out the details.</p>
     </div>
@@ -197,7 +140,6 @@
 </main>
 
 <footer>
-  <p class="bye">See you on Main</p>
   <p>Avenue One, 612 S Main St, Joplin, MO 64801. <a href="https://www.facebook.com/profile.php?id=61592631320831">Facebook</a></p>
   <p>This is a redesign preview. The restaurant's official site is <a href="https://avenueonejazz.com/">avenueonejazz.com</a>.</p>
 </footer>
@@ -216,7 +158,7 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches) play(false);
 
 const now = joplin(new Date());
 document.getElementById('status').textContent = status(now).text;
-document.querySelector(`.week [data-day="${now.day}"]`).setAttribute('aria-current', 'date');
+document.querySelector(`.week [data-days~="${now.day}"]`).setAttribute('aria-current', 'date');
 
 const form = document.getElementById('cater');
 function toggle(id, on) {
