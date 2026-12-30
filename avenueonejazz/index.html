@@ -6,65 +6,76 @@
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <title>Avenue One: Breakfast, Jazz, Deli in Joplin</title>
 <meta name="description" content="Breakfast and lunch buffets, weekend brunch and New Orleans dinners at 612 S Main St in downtown Joplin.">
-<meta name="theme-color" content="#f7b51b">
+<meta name="theme-color" content="#15110e">
 <link rel="icon" href="img/mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Besley:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@600..900&family=Figtree:wght@400..700&family=Yellowtail&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="hero" id="top" data-side="a">
+<header class="hero" id="top">
   <nav class="bar" aria-label="Main">
     <a href="#menu">Menu</a>
     <a href="#hours">Hours</a>
     <a href="#catering">Catering</a>
-    <a class="order" href="https://www.doordash.com/store/avenue-one---612-s-main-st-joplin-52910166/124505747/?pickup=true">Order on DoorDash</a>
+    <a href="tel:+14173826233">(417) 382-6233</a>
   </nav>
 
-  <div class="disc" aria-hidden="true">
-    <img class="a" src="img/french-toast.webp" alt="">
-    <img class="b" src="img/ribs.webp" alt="">
-  </div>
-
-  <h1><span>avenue</span> <span class="one">one</span></h1>
-  <p class="tag">Breakfast, lunch and dinner, all with a side of jazz.</p>
-
-  <div class="sleeve">
-    <div class="flip" role="group" aria-label="Choose a side of the day">
-      <button type="button" data-to="a" aria-pressed="true">Side A <span>Day</span></button>
-      <button type="button" data-to="b" aria-pressed="false">Side B <span>Night</span></button>
+  <div class="stage">
+    <svg class="staff" aria-hidden="true" viewBox="0 0 1200 300" preserveAspectRatio="none">
+      <defs><path id="wave" d="M0 100 Q150 20 300 100 T600 100 T900 100 T1200 100 T1500 100 T1800 100"/></defs>
+      <g><use href="#wave"/><use href="#wave" y="22"/><use href="#wave" y="44"/><use href="#wave" y="66"/><use href="#wave" y="88"/></g>
+    </svg>
+    <button class="record" type="button" aria-label="Pause the record">
+      <span class="spin"><img src="img/avenue-one-logo.webp" width="600" height="595" alt=""></span>
+      <span class="shine"></span>
+    </button>
+    <svg class="arm" aria-hidden="true" viewBox="0 0 120 400">
+      <path d="M46 46 L46 270 L78 338" fill="none" stroke="#b9ab97" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M66 326 L88 316 L104 354 L82 364 Z" fill="#e0aa42"/>
+      <rect x="36" y="4" width="20" height="30" fill="#8d8172"/>
+      <circle cx="46" cy="50" r="24" fill="#3a2e25" stroke="#b9ab97" stroke-width="4"/>
+    </svg>
+    <div class="player" aria-hidden="true">
+      <img src="img/player.webp" width="776" height="824" alt="">
+      <svg class="note n1" viewBox="0 0 30 48"><use href="#note"/></svg>
+      <svg class="note n2" viewBox="0 0 48 48"><use href="#pair"/></svg>
+      <svg class="note n3" viewBox="0 0 30 48"><use href="#note"/></svg>
+      <svg class="note n4" viewBox="0 0 48 48"><use href="#pair"/></svg>
     </div>
-    <ul class="tracks a">
-      <li><b>Breakfast buffet</b><span>7 to 11 AM</span></li>
-      <li><b>Lunch buffet</b><span>11 AM to 2 PM</span></li>
-      <li><b>Weekend brunch</b><span>Sat and Sun, 9 AM to 2 PM</span></li>
-    </ul>
-    <ul class="tracks b" hidden>
-      <li><b>Dinner</b><span>Wed to Sat, 5 to 9 PM</span></li>
-      <li><b>Jambalaya</b><span>Sausage and shrimp</span></li>
-      <li><b>Fried catfish</b><span>Crayfish etouffee</span></li>
-    </ul>
-    <p class="where"><a href="https://www.google.com/maps/search/?api=1&amp;query=Avenue+One+612+S+Main+St+Joplin+MO">612 S Main St, Joplin</a><span id="status">Open Wednesday to Sunday</span></p>
+    <svg hidden><defs>
+      <g id="note"><ellipse cx="9" cy="40" rx="8.5" ry="6" transform="rotate(-20 9 40)"/><path d="M14 40V3h3c1 9 11 10 10 22-2-7-6-8-10-9v24z"/></g>
+      <g id="pair"><ellipse cx="9" cy="41" rx="8" ry="5.6" transform="rotate(-20 9 41)"/><ellipse cx="36" cy="36" rx="8" ry="5.6" transform="rotate(-20 36 36)"/><path d="M14 41V9l30-6v33h-3V12l-24 5v24z"/></g>
+    </defs></svg>
   </div>
+
+  <h1>Breakfast, lunch and dinner, all with a side of <em>jazz.</em></h1>
+  <p class="lede">New Orleans plates and smooth jazz at 612 S Main St in downtown Joplin.</p>
+  <p id="status">Open Wednesday to Sunday</p>
+  <p class="acts">
+    <a class="btn" href="https://www.doordash.com/store/avenue-one---612-s-main-st-joplin-52910166/124505747/?pickup=true">Order on DoorDash</a>
+    <a class="btn line" href="#menu">See the menu</a>
+  </p>
 </header>
 
 <main id="main">
   <section class="plates" aria-labelledby="plates-h">
     <div class="intro">
-      <h2 id="plates-h">plates worth getting up early for</h2>
+      <h2 id="plates-h">Plates worth getting up early for</h2>
       <p>Today's specials and the buffet lineup go up on Facebook every morning. <a href="https://www.facebook.com/profile.php?id=61592631320831">See today's specials</a></p>
     </div>
-    <figure class="p1"><img src="img/buffet.webp" width="900" height="1188" loading="lazy" alt="Buffet trays of bacon, sausage, potatoes and muffins"><figcaption><b>The breakfast spread</b> Bacon, sausage, potatoes and muffins</figcaption></figure>
-    <figure class="p2"><img src="img/shrimp-grits.webp" width="800" height="1057" loading="lazy" alt="Blackened shrimp on a pan of creamy grits"><figcaption><b>Shrimp &amp; grits</b> Blackened shrimp over creamy grits</figcaption></figure>
-    <figure class="p3"><img src="img/chicken-gravy.webp" width="800" height="946" loading="lazy" alt="Smothered chicken with gravy and corn on the cob"><figcaption><b>Smothered chicken</b> Mashed potatoes, gravy and corn on the cob</figcaption></figure>
-    <figure class="p4"><img src="img/ribs.webp" width="900" height="1191" loading="lazy" alt="Ribs with potato salad on a dark plate"><figcaption><b>Rib dinner</b> With potato salad and jambalaya</figcaption></figure>
+    <figure><img src="img/french-toast.webp" width="1000" height="667" loading="lazy" alt="French toast under powdered sugar"><figcaption><b>French toast</b> Caramelized and dusted with powdered sugar</figcaption></figure>
+    <figure><img src="img/buffet.webp" width="1000" height="667" loading="lazy" alt="Buffet trays of sausage, potatoes and bacon"><figcaption><b>The breakfast spread</b> Bacon, sausage, potatoes and muffins</figcaption></figure>
+    <figure><img src="img/ribs.webp" width="800" height="800" loading="lazy" alt="Ribs with potato salad on a dark plate"><figcaption><b>Rib dinner</b> With potato salad and jambalaya</figcaption></figure>
+    <figure><img src="img/chicken-gravy.webp" width="800" height="800" loading="lazy" alt="Smothered chicken with gravy and corn on the cob"><figcaption><b>Smothered chicken</b> Mashed potatoes, gravy and corn on the cob</figcaption></figure>
+    <figure><img src="img/shrimp-grits.webp" width="800" height="800" loading="lazy" alt="Blackened shrimp on a pan of creamy grits"><figcaption><b>Shrimp &amp; grits</b> Blackened shrimp over creamy grits</figcaption></figure>
   </section>
 
   <section class="menu" id="menu" aria-labelledby="menu-h">
-    <h2 id="menu-h">menu</h2>
+    <h2 id="menu-h">Menu</h2>
     <div class="buffets">
       <h3>Buffet &amp; brunch</h3>
       <dl>
@@ -112,7 +123,7 @@
   </section>
 
   <section class="dash" aria-labelledby="dash-h">
-    <h2 id="dash-h">bring New Orleans home for dinner</h2>
+    <h2 id="dash-h">Bring New Orleans home for dinner</h2>
     <div>
       <p>DoorDash is usually on in the evenings. Not taking orders right now? Check back later, or call <a href="tel:+14173826233">(417) 382-6233</a>.</p>
       <a class="btn" href="https://www.doordash.com/store/avenue-one---612-s-main-st-joplin-52910166/124505747/?pickup=true">Order on DoorDash</a>
@@ -120,7 +131,6 @@
   </section>
 
   <section class="notes" aria-label="About Avenue One">
-    <img class="logo" src="img/avenue-one-logo.webp" width="600" height="595" loading="lazy" alt="Avenue One logo: a saxophone player over a city street">
     <div>
       <h2>Main Street, morning to night</h2>
       <p>Avenue One is a breakfast, lunch and dinner spot on South Main in downtown Joplin, built around good food and the feel of an old jazz club. Start at the breakfast buffet, meet a friend for lunch, take your time over weekend brunch, or come in after work for dinner.</p>
@@ -134,15 +144,15 @@
   </section>
 
   <section class="hours" id="hours" aria-labelledby="hours-h">
-    <h2 id="hours-h">hours</h2>
-    <ul class="roll">
-      <li data-day="1"><b>Mon</b><div><i class="shut">Closed</i></div></li>
-      <li data-day="2"><b>Tue</b><div><i class="shut">Closed</i></div></li>
-      <li data-day="3"><b>Wed</b><div><i class="early">7 AM – 2 PM</i> <i class="night">5 – 9 PM</i></div></li>
-      <li data-day="4"><b>Thu</b><div><i class="early">7 AM – 2 PM</i> <i class="night">5 – 9 PM</i></div></li>
-      <li data-day="5"><b>Fri</b><div><i class="early">7 AM – 2 PM</i> <i class="night">5 – 9 PM</i></div></li>
-      <li data-day="6"><b>Sat</b><div><i class="late">9 AM – 2 PM</i> <i class="night">5 – 9 PM</i></div></li>
-      <li data-day="0"><b>Sun</b><div><i class="late">9 AM – 2 PM</i></div></li>
+    <h2 id="hours-h">Hours</h2>
+    <ul class="week">
+      <li data-day="1"><b>Monday</b><span>Closed</span></li>
+      <li data-day="2"><b>Tuesday</b><span>Closed</span></li>
+      <li data-day="3"><b>Wednesday</b><span>7 AM to 2 PM</span><span>5 to 9 PM</span></li>
+      <li data-day="4"><b>Thursday</b><span>7 AM to 2 PM</span><span>5 to 9 PM</span></li>
+      <li data-day="5"><b>Friday</b><span>7 AM to 2 PM</span><span>5 to 9 PM</span></li>
+      <li data-day="6"><b>Saturday</b><span>9 AM to 2 PM</span><span>5 to 9 PM</span></li>
+      <li data-day="0"><b>Sunday</b><span>9 AM to 2 PM</span></li>
     </ul>
     <address>
       <a href="https://www.google.com/maps/search/?api=1&amp;query=Avenue+One+612+S+Main+St+Joplin+MO">612 S Main St<br>Joplin, MO 64801</a>
@@ -153,7 +163,7 @@
 
   <section class="catering" id="catering" aria-labelledby="cater-h">
     <div class="intro">
-      <h2 id="cater-h">let us feed your crowd</h2>
+      <h2 id="cater-h">Let us feed your crowd</h2>
       <p>Tell us your budget and our chef will suggest a menu to fit. Pick it up or have it dropped off.</p>
       <p>This is a request, not a confirmed order. We'll contact you to work out the details.</p>
     </div>
@@ -187,7 +197,7 @@
 </main>
 
 <footer>
-  <p class="bye">see you on Main</p>
+  <p class="bye">See you on Main</p>
   <p>Avenue One, 612 S Main St, Joplin, MO 64801. <a href="https://www.facebook.com/profile.php?id=61592631320831">Facebook</a></p>
   <p>This is a redesign preview. The restaurant's official site is <a href="https://avenueonejazz.com/">avenueonejazz.com</a>.</p>
 </footer>
@@ -196,18 +206,17 @@
 import { joplin, status } from './hours.js';
 
 const hero = document.querySelector('.hero');
-const buttons = document.querySelectorAll('.flip button');
-function flip(side) {
-  hero.dataset.side = side;
-  buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.to === side));
-  hero.querySelectorAll('.tracks').forEach(t => { t.hidden = !t.classList.contains(side); });
+const record = document.querySelector('.record');
+function play(on) {
+  hero.classList.toggle('paused', !on);
+  record.setAttribute('aria-label', on ? 'Pause the record' : 'Play the record');
 }
-buttons.forEach(b => b.addEventListener('click', () => flip(b.dataset.to)));
+record.addEventListener('click', () => play(hero.classList.contains('paused')));
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) play(false);
 
 const now = joplin(new Date());
-if (now.min >= 14 * 60 && now.day >= 3) flip('b');
 document.getElementById('status').textContent = status(now).text;
-document.querySelector(`.roll [data-day="${now.day}"]`).setAttribute('aria-current', 'date');
+document.querySelector(`.week [data-day="${now.day}"]`).setAttribute('aria-current', 'date');
 
 const form = document.getElementById('cater');
 function toggle(id, on) {
